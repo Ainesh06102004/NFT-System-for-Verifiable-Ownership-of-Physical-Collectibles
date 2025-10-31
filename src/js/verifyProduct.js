@@ -1,26 +1,26 @@
-App = {
+AppVerify = {
     web3Provider: null,
     contracts: {},
 
     init: async function() {
-        return await App.initWeb3();
+        return await AppVerify.initWeb3();
     },
 
     initWeb3: async function() {
         if(window.ethereum) {
-            App.web3Provider=window.ethereum;
+            AppVerify.web3Provider=window.ethereum;
             try {
                 await window.ethereum.request({ method: 'eth_requestAccounts' });
             } catch (error) {
                 console.error("User denied account access");
             }
         } else if(window.web3) {
-            App.web3Provider=window.web3.currentProvider;
+            AppVerify.web3Provider=window.web3.currentProvider;
         } else {
-            App.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
+            AppVerify.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
         }
 
-        web3 = new Web3(App.web3Provider);
+        web3 = new Web3(AppVerify.web3Provider);
         
         // Ensure web3.utils is available - create it manually if needed
         if(!web3.utils || typeof web3.utils.asciiToHex === 'undefined') {
@@ -45,7 +45,7 @@ App = {
             };
         }
         
-        return App.initContract();
+        return AppVerify.initContract();
     },
 
     initContract: function() {
@@ -53,18 +53,18 @@ App = {
         $.getJSON('product.json',function(data){
 
             var productArtifact=data;
-            App.contracts.product=TruffleContract(productArtifact);
-            App.contracts.product.setProvider(App.web3Provider);
+            AppVerify.contracts.product=TruffleContract(productArtifact);
+            AppVerify.contracts.product.setProvider(AppVerify.web3Provider);
         });
 
-        return App.bindEvents();
+        return AppVerify.bindEvents();
     },
 
     bindEvents: function() {
         // Remove any existing handlers first to prevent duplicate transactions
-        $(document).off('click','.btn-register',App.getData);
+        $(document).off('click','.btn-register',AppVerify.getData);
         // Then bind the new handler
-        $(document).on('click','.btn-register',App.getData);
+        $(document).on('click','.btn-register',AppVerify.getData);
     },
 
     getData:function(event) {
@@ -93,7 +93,7 @@ App = {
             var account=accounts[0];
             console.log('Using Account:', account);
             
-            App.contracts.product.deployed().then(function(instance){
+            AppVerify.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
                 console.log('Contract Instance:', productInstance.address);
@@ -118,8 +118,16 @@ App = {
                 tr+="</tr>";
                 t+=tr;
 
-                document.getElementById('logdata').innerHTML = t;
-                document.getElementById('add').innerHTML=account;
+                // Update result display if elements exist
+                const logdataElem = document.getElementById('logdata');
+                const addElem = document.getElementById('add');
+                
+                if (logdataElem) {
+                    logdataElem.innerHTML = t;
+                }
+                if (addElem) {
+                    addElem.innerHTML = account;
+                }
            }).catch(function(err){
                console.error('❌ Verification Failed:', err.message);
                console.error('Full Error:', err);
@@ -129,6 +137,11 @@ App = {
     }
 };
 
+// Initialize only if not already initialized (to prevent double initialization)
 $(function() {
-    AppVerify.init();
+    if (!AppVerify._initialized) {
+        console.log('jQuery ready, initializing AppVerify...');
+        AppVerify._initialized = true;
+        AppVerify.init();
+    }
 });

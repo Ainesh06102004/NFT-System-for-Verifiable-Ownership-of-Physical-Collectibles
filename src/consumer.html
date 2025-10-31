@@ -87,7 +87,7 @@
                     <input class="form-control" id="consumerCode" type="text" placeholder="e.g., CON001" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" id="verifyBtn" onclick="AppVerify.getData()">
+                <button type="button" class="btn btn-primary btn-lg btn-block btn-register" id="verifyBtn">
                     Verify Product Authenticity
                 </button>
             </form>
@@ -144,11 +144,43 @@
                 <button class="modal-close" onclick="closeModal('scanQRModal')">&times;</button>
             </div>
             <div style="text-align: center;">
-                <p style="color: var(--text-secondary); margin-bottom: 16px;">Position the QR code in front of your camera</p>
-                <div style="display: flex; justify-content: center; margin-bottom: 16px;">
-                    <div id="qr-reader" style="width:100%; max-width:400px; border-radius: 8px; overflow: hidden;"></div>
+                <!-- Tab Buttons -->
+                <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 24px;">
+                    <button type="button" id="cameraTabBtn" class="btn btn-primary" onclick="switchQRTab('camera')" style="flex: 1; max-width: 200px;">
+                        📷 Scan with Camera
+                    </button>
+                    <button type="button" id="uploadTabBtn" class="btn btn-secondary" onclick="switchQRTab('upload')" style="flex: 1; max-width: 200px;">
+                        📁 Upload QR Image
+                    </button>
                 </div>
-                <div id="qr-reader-results"></div>
+
+                <!-- Camera Tab -->
+                <div id="cameraTab" style="display: block;">
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Position the QR code in front of your camera</p>
+                    <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+                        <div id="qr-reader" style="width:100%; max-width:400px; border-radius: 8px; overflow: hidden;"></div>
+                    </div>
+                </div>
+
+                <!-- Upload Tab -->
+                <div id="uploadTab" style="display: none;">
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Select a QR code image from your device</p>
+                    <div style="margin-bottom: 16px;">
+                        <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="handleQRFileUpload(event)">
+                        <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('qr-file-input').click()">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Choose Image File
+                        </button>
+                    </div>
+                    <div id="upload-preview" style="display: none; margin-top: 16px;">
+                        <img id="uploaded-qr-image" style="max-width: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" alt="Uploaded QR Code">
+                        <div id="upload-status" style="margin-top: 12px;"></div>
+                    </div>
+                </div>
                 
                 <!-- Auto-fill verification form -->
                 <div id="scannedForm" style="display:none; margin-top: 24px;">
@@ -199,6 +231,38 @@
 	<style>
 		/* Hide default BrowserSync notification */
 		#__bs_notify__ {
+			display: none !important;
+		}
+		
+		/* QR Scanner Styling */
+		#qr-reader {
+			border-radius: 12px;
+			overflow: hidden;
+			box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+		}
+		
+		#qr-reader video {
+			border-radius: 8px;
+			width: 100% !important;
+			max-width: 500px;
+			display: block;
+			margin: 0 auto;
+		}
+		
+		#qr-reader__scan_region {
+			background: white !important;
+		}
+		
+		#qr-reader__dashboard {
+			display: none !important;
+		}
+		
+		/* Override html5-qrcode default styles */
+		#qr-reader img[alt="Info icon"] {
+			display: none !important;
+		}
+		
+		#qr-reader button {
 			display: none !important;
 		}
 	</style>
@@ -255,8 +319,17 @@
             document.body.style.overflow = 'auto';
             
             // Stop QR scanner when modal closes
-            if (modalId === 'scanQRModal' && window.qrScanner) {
-                window.qrScanner.clear();
+            if (modalId === 'scanQRModal' && html5QrCode && isScanning) {
+                html5QrCode.stop().then(() => {
+                    isScanning = false;
+                    const qrReaderDiv = document.getElementById('qr-reader');
+                    if (qrReaderDiv) {
+                        qrReaderDiv.innerHTML = '';
+                    }
+                }).catch(err => {
+                    console.error('Error stopping scanner:', err);
+                    isScanning = false;
+                });
             }
         }
 
@@ -266,31 +339,90 @@
             }
         }
 
-        // QR Scanner
+        // QR Scanner with better UI
+        let html5QrCode = null;
+        let isScanning = false;
+
         function initQRScanner() {
-            if (window.qrScanner) return;
+            if (isScanning) return;
             
-            window.qrScanner = new Html5QrcodeScanner("qr-reader", {
-                fps: 10,
-                qrbox: 250
+            const qrReaderDiv = document.getElementById('qr-reader');
+            if (!qrReaderDiv) return;
+            
+            // Clear any previous content
+            qrReaderDiv.innerHTML = `
+                <div style="text-align: center; padding: 20px; background: white; border-radius: 8px;">
+                    <p style="color: #666; margin-bottom: 16px;">📸 Initializing camera...</p>
+                </div>
+            `;
+            
+            html5QrCode = new Html5Qrcode("qr-reader");
+            isScanning = true;
+            
+            const config = { 
+                fps: 10, 
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0
+            };
+            
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                config,
+                onScanSuccess,
+                onScanError
+            ).then(() => {
+                console.log('QR Scanner started successfully');
+            }).catch(err => {
+                console.error('Failed to start scanner:', err);
+                qrReaderDiv.innerHTML = `
+                    <div style="text-align: center; padding: 20px; background: #fff3cd; border-radius: 8px;">
+                        <p style="color: #856404; margin: 0;">⚠️ Camera access denied or not available</p>
+                        <small style="color: #666;">Please allow camera permissions or enter manually</small>
+                    </div>
+                `;
+                isScanning = false;
             });
-            
-            window.qrScanner.render(onScanSuccess, onScanError);
         }
 
         function onScanSuccess(decodedText, decodedResult) {
             console.log(`QR Code detected: ${decodedText}`);
+            
+            // Play success sound
+            try {
+                const audio = new Audio('beep.wav');
+                audio.play().catch(e => {});
+            } catch(e) {}
+            
+            // Set value and show form
             document.getElementById('scannedProductSN').value = decodedText;
             document.getElementById('scannedForm').style.display = 'block';
             
+            // Show success toast
+            if (typeof ToastHelper !== 'undefined') {
+                ToastHelper.success('QR Code scanned successfully!');
+            }
+            
             // Stop scanning
-            if (window.qrScanner) {
-                window.qrScanner.clear();
+            if (html5QrCode && isScanning) {
+                html5QrCode.stop().then(() => {
+                    isScanning = false;
+                    const qrReaderDiv = document.getElementById('qr-reader');
+                    if (qrReaderDiv) {
+                        qrReaderDiv.innerHTML = `
+                            <div style="text-align: center; padding: 20px; background: #d4edda; border-radius: 8px;">
+                                <p style="color: #155724; margin: 0;">✅ Scan complete!</p>
+                                <p style="color: #155724; margin: 8px 0 0 0; font-size: 14px;">${decodedText}</p>
+                            </div>
+                        `;
+                    }
+                }).catch(err => {
+                    console.error('Error stopping scanner:', err);
+                });
             }
         }
 
         function onScanError(errorMessage) {
-            // Silent - scanning errors are normal
+            // Silent - scanning errors are normal while searching for QR code
         }
 
         function verifyScannedProduct() {
@@ -316,10 +448,118 @@
             }, 500);
         }
 
+        // Tab switching for QR methods
+        function switchQRTab(tabName) {
+            const cameraTab = document.getElementById('cameraTab');
+            const uploadTab = document.getElementById('uploadTab');
+            const cameraBtn = document.getElementById('cameraTabBtn');
+            const uploadBtn = document.getElementById('uploadTabBtn');
+            
+            if (tabName === 'camera') {
+                cameraTab.style.display = 'block';
+                uploadTab.style.display = 'none';
+                cameraBtn.classList.remove('btn-secondary');
+                cameraBtn.classList.add('btn-primary');
+                uploadBtn.classList.remove('btn-primary');
+                uploadBtn.classList.add('btn-secondary');
+                
+                // Start camera scanner
+                if (!isScanning) {
+                    initQRScanner();
+                }
+            } else {
+                cameraTab.style.display = 'none';
+                uploadTab.style.display = 'block';
+                uploadBtn.classList.remove('btn-secondary');
+                uploadBtn.classList.add('btn-primary');
+                cameraBtn.classList.remove('btn-primary');
+                cameraBtn.classList.add('btn-secondary');
+                
+                // Stop camera scanner
+                if (html5QrCode && isScanning) {
+                    html5QrCode.stop().then(() => {
+                        isScanning = false;
+                        const qrReaderDiv = document.getElementById('qr-reader');
+                        if (qrReaderDiv) {
+                            qrReaderDiv.innerHTML = '';
+                        }
+                    }).catch(err => {
+                        console.error('Error stopping scanner:', err);
+                    });
+                }
+            }
+        }
+
+        // Handle QR code image upload
+        function handleQRFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validate file type
+            if (!file.type.match('image.*')) {
+                ToastHelper.error('Please select an image file');
+                return;
+            }
+            
+            // Show preview
+            const preview = document.getElementById('upload-preview');
+            const img = document.getElementById('uploaded-qr-image');
+            const status = document.getElementById('upload-status');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                preview.style.display = 'block';
+                status.innerHTML = '<p style="color: #ffc107;">⏳ Scanning QR code...</p>';
+            };
+            reader.readAsDataURL(file);
+            
+            // Scan the uploaded image
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("qr-reader");
+            }
+            
+            html5QrCode.scanFile(file, true)
+                .then(decodedText => {
+                    console.log(`QR Code decoded from upload: ${decodedText}`);
+                    
+                    // Set value and show form
+                    document.getElementById('scannedProductSN').value = decodedText;
+                    document.getElementById('scannedForm').style.display = 'block';
+                    
+                    status.innerHTML = `
+                        <p style="color: #28a745; font-weight: 500;">✅ QR Code decoded successfully!</p>
+                        <p style="color: #666; font-size: 14px; margin-top: 8px;">Product SN: ${decodedText}</p>
+                    `;
+                    
+                    // Show success toast
+                    if (typeof ToastHelper !== 'undefined') {
+                        ToastHelper.success('QR Code decoded from image!');
+                    }
+                })
+                .catch(err => {
+                    console.error('QR decode error:', err);
+                    status.innerHTML = `
+                        <p style="color: #dc3545;">❌ Could not read QR code from this image</p>
+                        <small style="color: #666;">Please ensure the image contains a clear QR code</small>
+                    `;
+                    
+                    if (typeof ToastHelper !== 'undefined') {
+                        ToastHelper.error('Could not read QR code from image');
+                    }
+                });
+        }
+
         // Initialize apps when page loads
         $(function() {
-            if (typeof AppVerify !== 'undefined') AppVerify.init();
-            if (typeof AppHistory !== 'undefined') AppHistory.init();
+            if (typeof AppVerify !== 'undefined' && !AppVerify._initialized) {
+                AppVerify._initialized = true;
+                AppVerify.init();
+            }
+            if (typeof AppHistory !== 'undefined' && !AppHistory._initialized) {
+                AppHistory._initialized = true;
+                AppHistory.init();
+            }
         });
     </script>
 </body>

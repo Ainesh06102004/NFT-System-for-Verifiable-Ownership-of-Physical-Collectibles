@@ -63,17 +63,19 @@ AppSellSeller = {
 
     bindEvents: function() {
         // Remove any existing handlers first to prevent duplicate transactions
-        $(document).off('click','.btn-register',AppSellSeller.registerProduct);
+        $(document).off('click','.btn-register',AppSellSeller.sellerSellProduct);
         // Then bind the new handler
-        $(document).on('click','.btn-register',AppSellSeller.registerProduct);
+        $(document).on('click','.btn-register',AppSellSeller.sellerSellProduct);
     },
 
-    registerProduct: function(event) {
-        event.preventDefault();
+    sellerSellProduct: function(event) {
+        if (event) {
+            event.preventDefault();
+        }
 
         var productInstance;
 
-        var productSN = document.getElementById('productSN').value;
+        var productSN = document.getElementById('sellProductSN').value;
         var consumerCode = document.getElementById('consumerCode').value;
  
         // Console log sale details

@@ -149,6 +149,11 @@ App = {
     }
 };
 
+// Initialize only if not already initialized (to prevent double initialization)
 $(function() {
-    AppConsumerHistory.init();
+    if (!AppConsumerHistory._initialized) {
+        console.log('jQuery ready, initializing AppConsumerHistory...');
+        AppConsumerHistory._initialized = true;
+        AppConsumerHistory.init();
+    }
 });

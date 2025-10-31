@@ -39,11 +39,31 @@
     <section class="section">
         <div class="container-narrow">
             <div class="card text-center">
-                <h3 class="mb-3">Scan QR Code</h3>
-                <div style="display: flex; justify-content: center;">
-                    <div id="qr-reader" style="width:300px; border-radius: 8px; overflow: hidden;"></div>
+                <h3 class="mb-3">📷 Scan QR Code</h3>
+                <div id="qr-scanner-container" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+                    <div id="qr-reader" style="width:100%; max-width: 500px; border-radius: 12px; overflow: hidden; display: none;"></div>
+                    <div id="qr-status" style="padding: 24px; background: var(--card-bg); border-radius: 8px; width: 100%; max-width: 500px;">
+                        <p style="color: var(--text-secondary); margin: 0;">Click the button below to start scanning</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button type="button" id="start-scan-btn" class="btn btn-primary" onclick="startScanning()">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                            </svg>
+                            Start Camera
+                        </button>
+                        <button type="button" id="stop-scan-btn" class="btn btn-secondary" onclick="stopScanning()" style="display: none;">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                            </svg>
+                            Stop Camera
+                        </button>
+                    </div>
                 </div>
-                <div id="qr-reader-results"></div>
             </div>
         </div>
     </section>
@@ -64,7 +84,7 @@
                         <input type="text" class="form-control" id="consumerCode" placeholder="e.g., CON001" name="consumerCode">
                     </div>
                     
-                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="register">
+                    <button type="button" class="btn btn-primary btn-lg btn-block btn-register" id="register">
                         Verify Product Authenticity
                     </button>
                 </form>
@@ -158,40 +178,81 @@
 	})();
 	</script>
 	<script>
-	var decodedText = "Enter Product SN";
-    function docReady(fn) {
-        // see if DOM is already available
-        if (document.readyState === "complete"
-            || document.readyState === "interactive") {
-            // call on next available tick
-            setTimeout(fn, 1);
-        } else {
-            document.addEventListener("DOMContentLoaded", fn);
-        }
-    }
+	var html5QrcodeScanner = null;
+	var isScanning = false;
 
-    docReady(function () {
-        var resultContainer = document.getElementById('qr-reader-results');
-        var lastResult, countResults = 0;
-        function onScanSuccess(decodedText, decodedResult) {
-            if (decodedText !== lastResult) {
-                ++countResults;
-                lastResult = decodedText;
-                // Handle on success condition with the decoded message.
-                var audio = new Audio('beep.wav');
-                audio.play();
-                // console.log(`Scan result ${decodedText}`, decodedResult);
-                document.getElementById('qr-reader-results').innerHTML=decodedText;
-				document.getElementById("productSN").value = decodedText;
-				//App.init(decodedText);
-                
-            }
-        }
+	function startScanning() {
+		if (isScanning) return;
+		
+		const qrReader = document.getElementById('qr-reader');
+		const qrStatus = document.getElementById('qr-status');
+		const startBtn = document.getElementById('start-scan-btn');
+		const stopBtn = document.getElementById('stop-scan-btn');
+		
+		qrReader.style.display = 'block';
+		qrStatus.innerHTML = '<p style="color: var(--primary); margin: 0;">📸 Camera active - Point at QR code</p>';
+		startBtn.style.display = 'none';
+		stopBtn.style.display = 'inline-flex';
+		isScanning = true;
+		
+		function onScanSuccess(decodedText, decodedResult) {
+			// Play success sound (optional)
+			try {
+				var audio = new Audio('beep.wav');
+				audio.play().catch(e => console.log('Audio play failed'));
+			} catch(e) {}
+			
+			// Update UI
+			document.getElementById("productSN").value = decodedText;
+			qrStatus.innerHTML = '<p style="color: var(--success); margin: 0;">✅ QR Code Scanned: ' + decodedText + '</p>';
+			ToastHelper.success('QR Code scanned successfully!');
+			
+			// Stop scanning after successful scan
+			setTimeout(() => {
+				stopScanning();
+			}, 1000);
+		}
+		
+		function onScanError(errorMessage) {
+			// Ignore common scanning errors (camera still searching)
+			// console.log('Scan error:', errorMessage);
+		}
+		
+		html5QrcodeScanner = new Html5QrcodeScanner(
+			"qr-reader", 
+			{ 
+				fps: 10, 
+				qrbox: { width: 250, height: 250 },
+				aspectRatio: 1.0
+			}
+		);
+		html5QrcodeScanner.render(onScanSuccess, onScanError);
+	}
 
-        var html5QrcodeScanner = new Html5QrcodeScanner(
-            "qr-reader", { fps: 10, qrbox: 250 });
-        html5QrcodeScanner.render(onScanSuccess);
-    });
+	function stopScanning() {
+		if (!isScanning || !html5QrcodeScanner) return;
+		
+		const qrReader = document.getElementById('qr-reader');
+		const qrStatus = document.getElementById('qr-status');
+		const startBtn = document.getElementById('start-scan-btn');
+		const stopBtn = document.getElementById('stop-scan-btn');
+		
+		html5QrcodeScanner.clear().then(() => {
+			qrReader.style.display = 'none';
+			qrStatus.innerHTML = '<p style="color: var(--text-secondary); margin: 0;">Click the button below to start scanning</p>';
+			startBtn.style.display = 'inline-flex';
+			stopBtn.style.display = 'none';
+			isScanning = false;
+			html5QrcodeScanner = null;
+		}).catch(err => {
+			console.error('Error stopping scanner:', err);
+			qrReader.style.display = 'none';
+			startBtn.style.display = 'inline-flex';
+			stopBtn.style.display = 'none';
+			isScanning = false;
+			html5QrcodeScanner = null;
+		});
+	}
   </script>
   </body>
 </html>

@@ -63,9 +63,9 @@ AppSeller = {
 
     bindEvents: function() {
         // Remove any existing handlers first to prevent duplicate transactions
-        $(document).off('click','.btn-register',AppSeller.registerProduct);
+        $(document).off('click','.btn-register-seller',AppSeller.registerProduct);
         // Then bind the new handler
-        $(document).on('click','.btn-register',AppSeller.registerProduct);
+        $(document).on('click','.btn-register-seller',AppSeller.registerProduct);
     },
 
     registerProduct: function(event) {
