@@ -1,79 +1,303 @@
 <!doctype html>
 <html lang="en">
-  <head>
-  	<title>Fake Product Identification</title>
+<head>
+    <title>Manufacturer Dashboard - Blockchain Authentication</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/modern-style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar-modern">
+        <div class="navbar-content">
+            <a href="index.html" class="navbar-brand-modern">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                BlockAuth
+                <span>Blockchain Product Verification</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link-modern">Home</a></li>
+                <li><a href="manufacturer.html" class="nav-link-modern active">Manufacturer</a></li>
+                <li><a href="seller.html" class="nav-link-modern">Seller</a></li>
+                <li><a href="consumer.html" class="nav-link-modern">Consumer</a></li>
+            </ul>
+        </div>
+    </nav>
 
-	</head>
-	<body>
-	<section class="ftco-section">
-		<div class="container-fluid px-md-5">
-			<div class="row justify-content-between">
-				<div class="col-md-8 order-md-last">
-					<div class="row">
-						<div class="col-md-6 text-center">
-							<a class="navbar-brand" href="index.html">Fake Product Identification <span>through Blockchain</span></a>
-						</div>
-						<div class="col-md-6 d-md-flex justify-content-end mb-md-0 mb-3">
-							<form action="#" class="searchform order-lg-last">
-			          
-			        </form>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-4 d-flex">
-					<div class="social-media">
-		    		
-	        </div>
-				</div>
-			</div>
-		</div>
-		<nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
-	    <div class="container-fluid">
-	    
-	      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
-	        <span class="fa fa-bars"></span> Menu
-	      </button>
-	      <div class="collapse navbar-collapse" id="ftco-nav">
-	        <ul class="navbar-nav m-auto">
-	        	<li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
-	        	<li class="nav-item"><a href="addProduct.html" class="nav-link">Add Product</a></li>
-				<li class="nav-item "><a href="addSeller.html" class="nav-link">Add Seller</a></li>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title">Manufacturer Dashboard</h1>
+            <p class="page-description">Manage your products and supply chain on the blockchain</p>
+        </div>
+    </div>
 
-	          	<li class="nav-item"><a href="sellProductManufacturer.html" class="nav-link">Sell Product To Seller</a></li>
-				  <li class="nav-item"><a href="querySeller.html" class="nav-link">Query Seller</a></li>
+    <!-- Action Cards -->
+    <section class="section">
+        <div class="container">
+            <div class="action-cards">
+                <!-- Add Product -->
+                <div class="action-card" onclick="openModal('addProductModal')">
+                    <div class="action-card-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                    </div>
+                    <h3>Add Product</h3>
+                    <p>Register a new product on the blockchain with unique identifiers</p>
+                </div>
 
-	        </ul>
-	      </div>
-	    </div>
-	  </nav>
-    <!-- END nav -->
+                <!-- Sell to Seller -->
+                <div class="action-card" onclick="openModal('sellToSellerModal')">
+                    <div class="action-card-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                    </div>
+                    <h3>Sell to Seller</h3>
+                    <p>Transfer product ownership to an authorized seller</p>
+                </div>
 
-	</section>
+                <!-- View Products -->
+                <div class="action-card" onclick="openModal('viewProductsModal')">
+                    <div class="action-card-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    </div>
+                    <h3>View Products</h3>
+                    <p>Query and manage your registered products</p>
+                </div>
 
-	<section>
-		<div class="container">
-		  <h2>
-			Manufacturer
-		  </h2>
-		  <h3>
-			Go to navigation bar to perform operations.
-		  </h3>
-	  </section>
+                <!-- View Sellers -->
+                <div class="action-card" onclick="openModal('viewSellersModal')">
+                    <div class="action-card-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
+                    <h3>View Sellers</h3>
+                    <p>View all registered sellers in your network</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-	<script src="js/popper.js"></script>
-	<script src="js/bootstrap.min.js"></script>
-	<script src="js/main.js"></script>
-	<script src="js/web3.min.js"></script>
-	<script src="js/truffle-contract.js"></script>
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'addProductModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Product</h2>
+                <button class="modal-close" onclick="closeModal('addProductModal')">&times;</button>
+            </div>
+            <form id="addProductForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manufacturerID" class="form-label">Manufacturer ID</label>
+                        <input class="form-control" id="manufacturerID" name="Manufacturer ID" type="text" placeholder="e.g., MFG001" />
+                    </div>
+                    <div class="form-group">
+                        <label for="productName" class="form-label">Product Name</label>
+                        <input class="form-control" id="productName" name="productName" type="text" placeholder="e.g., iPhone 15" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productSN" class="form-label">Product Serial Number</label>
+                        <input class="form-control" id="productSN" name="productSN" type="text" placeholder="e.g., SN12345" />
+                    </div>
+                    <div class="form-group">
+                        <label for="productBrand" class="form-label">Product Brand</label>
+                        <input class="form-control" id="productBrand" name="productBrand" type="text" placeholder="e.g., Apple" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productPrice" class="form-label">Product Price</label>
+                    <input class="form-control" id="productPrice" name="productPrice" type="text" placeholder="e.g., 999" />
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="registerProduct" onclick="App.registerProduct()">
+                    Add Product to Blockchain
+                </button>
+            </form>
+
+            <!-- QR Code Display (hidden initially) -->
+            <div id="qrCodeSection" style="display:none; margin-top: 24px; text-align: center;">
+                <h3 style="color: var(--success); margin-bottom: 16px;">✓ Product Added Successfully!</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Scan this QR code to verify the product</p>
+                <div style="display: inline-block; padding: 16px; background: white; border-radius: 8px; margin-bottom: 16px;">
+                    <img id="qrCodeImg" src="" alt="Product QR Code" />
+                </div>
+                <br>
+                <button type="button" class="btn btn-success" onclick="saveQRCode()">Download QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sell to Seller Modal -->
+    <div id="sellToSellerModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'sellToSellerModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Sell Product to Seller</h2>
+                <button class="modal-close" onclick="closeModal('sellToSellerModal')">&times;</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label for="sellProductSN" class="form-label">Product Serial Number</label>
+                    <input class="form-control" id="sellProductSN" name="sellProductSN" type="text" placeholder="e.g., SN12345" />
+                </div>
+
+                <div class="form-group">
+                    <label for="sellerCode" class="form-label">Seller Code</label>
+                    <input class="form-control" id="sellerCode" name="sellerCode" type="text" placeholder="e.g., SEL001" />
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="sellToSellerBtn" onclick="AppSellManufacturer.manufacturerSellProduct()">
+                    Transfer to Seller
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Products Modal -->
+    <div id="viewProductsModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'viewProductsModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">View Products</h2>
+                <button class="modal-close" onclick="closeModal('viewProductsModal')">&times;</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label for="querySellerCode" class="form-label">Seller Code</label>
+                    <input class="form-control" id="querySellerCode" name="querySellerCode" type="text" placeholder="e.g., SEL001" />
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="queryProductsBtn" onclick="AppProductData.queryProductsList()">
+                    Query Products
+                </button>
+            </form>
+
+            <div id="productsTableContainer" style="margin-top: 24px; display: none;">
+                <h3 style="margin-bottom: 16px;">Products List</h3>
+                <div class="table-container">
+                    <table id="productsTable">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Serial Number</th>
+                                <th>Name</th>
+                                <th>Brand</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Sellers Modal -->
+    <div id="viewSellersModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'viewSellersModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">View Sellers</h2>
+                <button class="modal-close" onclick="closeModal('viewSellersModal')">&times;</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label for="queryManufacturerID" class="form-label">Manufacturer ID</label>
+                    <input class="form-control" id="queryManufacturerID" name="queryManufacturerID" type="text" placeholder="e.g., MFG001" />
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="querySellersBtn" onclick="AppSellerData.querySellersList()">
+                    Query Sellers
+                </button>
+            </form>
+
+            <div id="sellersTableContainer" style="margin-top: 24px; display: none;">
+                <h3 style="margin-bottom: 16px;">Sellers List</h3>
+                <div class="table-container">
+                    <table id="sellersTable">
+                        <thead>
+                            <tr>
+                                <th>Seller Code</th>
+                                <th>Seller Name</th>
+                                <th>Brand Name</th>
+                                <th>Location</th>
+                                <th>Manager Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="js/web3.min.js"></script>
+    <script src="js/truffle-contract.js"></script>
+    <script src="js/toastHelper.js"></script>
+    <script src="js/productApp.js"></script>
+    <script src="js/sellProductManufacturer.js"></script>
+    <script src="js/productDataApp.js"></script>
+    <script src="js/sellerDataApp.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+    
+    <script>
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOverlay(event, modalId) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal(modalId);
+            }
+        }
+
+        // QR Code functions
+        var qrSrc;
+        var qrValue;
+        
+        // Override the original registerProduct success to show QR in modal
+        if (typeof App !== 'undefined' && App.registerProduct) {
+            const originalRegister = App.registerProduct;
+            App.registerProduct = function() {
+                originalRegister.call(App);
+                // After successful registration, generate QR code
+                setTimeout(function() {
+                    qrValue = document.getElementById('productSN').value;
+                    if (qrValue) {
+                        qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrValue}`;
+                        document.getElementById('qrCodeImg').src = qrSrc;
+                        document.getElementById('qrCodeSection').style.display = 'block';
+                    }
+                }, 1000);
+            };
+        }
+
+        function saveQRCode() {
+            if (qrSrc && qrValue) {
+                saveAs(qrSrc, qrValue + '.png');
+            }
+        }
+
+        // Initialize apps when page loads
+        $(function() {
+            if (typeof App !== 'undefined') App.init();
+            if (typeof AppSellManufacturer !== 'undefined') AppSellManufacturer.init();
+            if (typeof AppProductData !== 'undefined') AppProductData.init();
+            if (typeof AppSellerData !== 'undefined') AppSellerData.init();
+        });
+    </script>
 </body>
 </html>
-
-
-
-

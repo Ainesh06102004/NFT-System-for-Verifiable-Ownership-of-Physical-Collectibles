@@ -1,81 +1,76 @@
 <!doctype html>
 <html lang="en">
-  <head>
-  	<title>Fake Product Identification</title>
+<head>
+    <title>Verify Product - Blockchain Authentication</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/modern-style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar-modern">
+        <div class="navbar-content">
+            <a href="index.html" class="navbar-brand-modern">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                BlockAuth
+                <span>Blockchain Product Verification</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link-modern">Home</a></li>
+                <li><a href="manufacturer.html" class="nav-link-modern">Manufacturer</a></li>
+                <li><a href="seller.html" class="nav-link-modern">Seller</a></li>
+                <li><a href="consumer.html" class="nav-link-modern active">Consumer</a></li>
+            </ul>
+        </div>
+    </nav>
 
-	</head>
-	<body>
-	<section class="ftco-section">
-		<div class="container-fluid px-md-5">
-			<div class="row justify-content-between">
-				<div class="col-md-8 order-md-last">
-					<div class="row">
-						<div class="col-md-6 text-center">
-							<a class="navbar-brand" href="index.html">Fake Product Identification <span>through Blockchain</span></a>
-						</div>
-						<div class="col-md-6 d-md-flex justify-content-end mb-md-0 mb-3">
-							<form action="#" class="searchform order-lg-last">
-			          
-			        </form>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-4 d-flex">
-					<div class="social-media">
-		    		
-	        </div>
-				</div>
-			</div>
-		</div>
-		<nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
-	    <div class="container-fluid">
-	    
-	      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
-	        <span class="fa fa-bars"></span> Menu
-	      </button>
-	      <div class="collapse navbar-collapse" id="ftco-nav">
-	        <ul class="navbar-nav m-auto">
-	        	<li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
-			  	<li class="nav-item "><a href="manufacturer.html" class="nav-link">Manufacturer</a></li>
-	        	<li class="nav-item"><a href="seller.html" class="nav-link">Seller</a></li>
-	          	<li class="nav-item"><a href="consumer.html" class="nav-link">Consumer</a></li>
-	        </ul>
-	      </div>
-	    </div>
-	  </nav>
-    <!-- END nav -->
-	
-	<section>
-        <div class="container">
-            <h2>Verify Products</h2>
-              
-			<section>
-				<div class="container-fluid">
-					<center>
-						<div id="qr-reader" style="width:300px"></div>
-						<div id="qr-reader-results"></div>
-					</center>
-				</div>
-			</section>
-			  
-              <div class="form-group">
-				<label for="productSN">Product SN:</label>
-                <input disabled type="text" class="form-control" id="productSN" placeholder="Enter Product SN" name="productSN">
-                
-				<label for="consumerCode">Consumer Code</label>
-                <input type="text" class="form-control" id="consumerCode" placeholder="Enter Consumer Code" name="consumerCode">
-              </div>
-              
-              <button type="submit" class="btn btn-warning btn-register" id="register">Get Product Status</button>
-          </div>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container-narrow">
+            <h1 class="page-title">🔍 Verify Product</h1>
+            <p class="page-description">Scan QR code or enter serial number to verify product authenticity</p>
+        </div>
+    </div>
+
+    <!-- QR Scanner Section -->
+    <section class="section">
+        <div class="container-narrow">
+            <div class="card text-center">
+                <h3 class="mb-3">Scan QR Code</h3>
+                <div style="display: flex; justify-content: center;">
+                    <div id="qr-reader" style="width:300px; border-radius: 8px; overflow: hidden;"></div>
+                </div>
+                <div id="qr-reader-results"></div>
+            </div>
+        </div>
     </section>
 
-
+    <!-- Manual Entry Form -->
+    <section class="section">
+        <div class="container-narrow">
+            <div class="card">
+                <h3 class="mb-3">Or Enter Manually</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="productSN" class="form-label">Product Serial Number</label>
+                        <input disabled type="text" class="form-control" id="productSN" placeholder="Scanned or enter manually" name="productSN">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="consumerCode" class="form-label">Consumer Code</label>
+                        <input type="text" class="form-control" id="consumerCode" placeholder="e.g., CON001" name="consumerCode">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="register">
+                        Verify Product Authenticity
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
 	<br/>
     <section>
         <div class="container">
