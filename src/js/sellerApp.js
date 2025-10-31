@@ -1,27 +1,27 @@
-App = {
+AppSeller = {
 
     web3Provider: null,
     contracts: {},
 
     init: async function() {
-        return await App.initWeb3();
+        return await AppSeller.initWeb3();
     },
 
     initWeb3: async function() {
         if(window.ethereum) {
-            App.web3Provider=window.ethereum;
+            AppSeller.web3Provider=window.ethereum;
             try {
                 await window.ethereum.request({ method: 'eth_requestAccounts' });
             } catch (error) {
                 console.error("User denied account access");
             }
         } else if(window.web3) {
-            App.web3Provider=window.web3.currentProvider;
+            AppSeller.web3Provider=window.web3.currentProvider;
         } else {
-            App.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
+            AppSeller.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
         }
 
-        web3 = new Web3(App.web3Provider);
+        web3 = new Web3(AppSeller.web3Provider);
         
         // Ensure web3.utils is available - create it manually if needed
         if(!web3.utils || typeof web3.utils.asciiToHex === 'undefined') {
@@ -46,7 +46,7 @@ App = {
             };
         }
         
-        return App.initContract();
+        return AppSeller.initContract();
     },
 
     initContract: function() {
@@ -54,20 +54,24 @@ App = {
         $.getJSON('product.json',function(data){
 
             var productArtifact=data;
-            App.contracts.product=TruffleContract(productArtifact);
-            App.contracts.product.setProvider(App.web3Provider);
+            AppSeller.contracts.product=TruffleContract(productArtifact);
+            AppSeller.contracts.product.setProvider(AppSeller.web3Provider);
         });
 
-        return App.bindEvents();
+        return AppSeller.bindEvents();
     },
 
     bindEvents: function() {
-
-        $(document).on('click','.btn-register',App.registerProduct);
+        // Remove any existing handlers first to prevent duplicate transactions
+        $(document).off('click','.btn-register',AppSeller.registerProduct);
+        // Then bind the new handler
+        $(document).on('click','.btn-register',AppSeller.registerProduct);
     },
 
     registerProduct: function(event) {
-        event.preventDefault();
+        if (event) {
+            event.preventDefault();
+        }
 
         var productInstance;
 
@@ -105,7 +109,7 @@ App = {
             var account=accounts[0];
             console.log('Using Account:', account);
 
-            App.contracts.product.deployed().then(function(instance){
+            AppSeller.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
                 console.log('Contract Instance:', productInstance.address);
                 return productInstance.addSeller(web3.utils.asciiToHex(ManufacturerId),web3.utils.asciiToHex(sellerName),web3.utils.asciiToHex(sellerBrand), web3.utils.asciiToHex(sellerCode), sellerPhoneNumber, web3.utils.asciiToHex(sellerManager), web3.utils.asciiToHex(sellerAddress), {from:account});
@@ -131,9 +135,11 @@ App = {
     }
 };
 
+// Initialize only if not already initialized (to prevent double initialization)
 $(function() {
-
-    $(window).load(function() {
-        App.init();
-    })
-})
+    if (!AppSeller._initialized) {
+        console.log('jQuery ready, initializing AppSeller...');
+        AppSeller._initialized = true;
+        AppSeller.init();
+    }
+});

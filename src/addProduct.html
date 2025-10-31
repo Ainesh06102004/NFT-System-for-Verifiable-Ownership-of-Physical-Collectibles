@@ -30,7 +30,7 @@
     <!-- Page Header -->
     <div class="page-header">
         <div class="container-narrow">
-            <h1 class="page-title">🏭 Add Product</h1>
+            <h1 class="page-title">🏭 Add New Product</h1>
             <p class="page-description">Register a new product on the blockchain with a unique identifier</p>
         </div>
     </div>
@@ -67,7 +67,7 @@
                         <input class="form-control" id="productPrice" name="productPrice" type="text" placeholder="e.g., 999" />
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="register" onclick="fetchQR()">
+                    <button type="button" class="btn btn-primary btn-lg btn-block btn-register" id="register">
                         Add Product to Blockchain
                     </button>
                 </form>
@@ -90,6 +90,40 @@
     </section>
 
 
+	<!-- BrowserSync Status Indicator -->
+	<div id="browsersync-status" style="
+		position: fixed;
+		top: 20px;
+		right: 20px;
+		background: rgba(30, 30, 30, 0.95);
+		color: white;
+		padding: 8px 16px;
+		border-radius: 20px;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		font-weight: 500;
+		z-index: 99999;
+		font-family: 'Inter', sans-serif;
+	">
+		<span id="status-dot" style="
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #ffc107;
+		"></span>
+		<span id="status-text">Connecting...</span>
+	</div>
+	
+	<style>
+		/* Hide default BrowserSync notification */
+		#__bs_notify__ {
+			display: none !important;
+		}
+	</style>
+
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
 	<script src="js/popper.js"></script>
 	<script src="js/bootstrap.min.js"></script>
@@ -100,23 +134,43 @@
 	<script src="js/productApp.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
 	<script>
-	var src;
-	var qrValue;
-	function fetchQR(){
-		qrValue = document.getElementById('productSN').value;
-		src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrValue}`;
+	// BrowserSync Status Monitor
+	(function() {
+		const statusDot = document.getElementById('status-dot');
+		const statusText = document.getElementById('status-text');
 		
-		// Show QR section and set image
-		document.getElementById('qr-section').style.display = 'block';
-		document.getElementById('imgQR').src = src;
-		
-		// Scroll to QR section
-		document.getElementById('qr-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-	}
+		// Check if BrowserSync is connected
+		if (typeof ___browserSync___ !== 'undefined') {
+			statusDot.style.background = '#28a745';
+			statusText.textContent = 'Connected';
+			
+			// Listen for BrowserSync events
+			___browserSync___.socket.on('disconnect', function() {
+				statusDot.style.background = '#dc3545';
+				statusText.textContent = 'Disconnected';
+			});
+			
+			___browserSync___.socket.on('reconnect', function() {
+				statusDot.style.background = '#28a745';
+				statusText.textContent = 'Connected';
+			});
+		} else {
+			// Not running with BrowserSync
+			statusDot.style.background = '#6c757d';
+			statusText.textContent = 'No Live Reload';
+		}
+	})();
 
 	function saveImage(){
-		saveAs(src, qrValue);
+		var imgSrc = document.getElementById('imgQR').src;
+		var qrValue = imgSrc.split('data=')[1];
+		saveAs(imgSrc, qrValue || 'qr-code');
 	}
+
+	// Prevent form submission
+	document.getElementById('productForm').addEventListener('submit', function(e) {
+		e.preventDefault();
+	});
 	</script>
 
   </body>

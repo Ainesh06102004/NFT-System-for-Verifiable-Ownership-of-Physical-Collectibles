@@ -113,7 +113,7 @@
                     <input class="form-control" id="productPrice" name="productPrice" type="text" placeholder="e.g., 999" />
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg btn-block btn-register" id="registerProduct">
+                <button type="button" class="btn btn-primary btn-lg btn-block btn-register" id="registerProduct">
                     Add Product to Blockchain
                 </button>
             </form>
@@ -235,7 +235,39 @@
         </div>
     </div>
 
-    <!-- Scripts -->
+	<!-- BrowserSync Status Indicator -->
+	<div id="browsersync-status" style="
+		position: fixed;
+		top: 20px;
+		right: 20px;
+		background: rgba(30, 30, 30, 0.95);
+		color: white;
+		padding: 8px 16px;
+		border-radius: 20px;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		font-weight: 500;
+		z-index: 99999;
+		font-family: 'Inter', sans-serif;
+	">
+		<span id="status-dot" style="
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #ffc107;
+		"></span>
+		<span id="status-text">Connecting...</span>
+	</div>
+	
+	<style>
+		/* Hide default BrowserSync notification */
+		#__bs_notify__ {
+			display: none !important;
+		}
+	</style>    <!-- Scripts -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
     <script src="js/web3.min.js"></script>
     <script src="js/truffle-contract.js"></script>
@@ -245,6 +277,42 @@
     <script src="js/productDataApp.js"></script>
     <script src="js/sellerDataApp.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+    
+    <script>
+        // BrowserSync Status Monitor
+        (function() {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            if (typeof ___browserSync___ !== 'undefined') {
+                statusDot.style.background = '#28a745';
+                statusText.textContent = 'Connected';
+                
+                ___browserSync___.socket.on('disconnect', function() {
+                    statusDot.style.background = '#dc3545';
+                    statusText.textContent = 'Disconnected';
+                });
+                
+                ___browserSync___.socket.on('reconnect', function() {
+                    statusDot.style.background = '#28a745';
+                    statusText.textContent = 'Connected';
+                });
+            } else {
+                statusDot.style.background = '#6c757d';
+                statusText.textContent = 'No Live Reload';
+            }
+        })();
+
+        // Prevent form submission
+        window.addEventListener('load', function() {
+            var form = document.getElementById('addProductForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                });
+            }
+        });
+    </script>
     
     <script>
         // Modal functions
@@ -268,51 +336,50 @@
         var qrSrc;
         var qrValue;
         
-        // Override the original registerProduct success to show QR in modal
-        if (typeof App !== 'undefined' && App.registerProduct) {
-            const originalRegister = App.registerProduct;
-            App.registerProduct = function() {
-                originalRegister.call(App);
-                // After successful registration, generate QR code
-                setTimeout(function() {
-                    qrValue = document.getElementById('productSN').value;
-                    if (qrValue) {
-                        qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrValue}`;
-                        document.getElementById('qrCodeImg').src = qrSrc;
-                        document.getElementById('qrCodeSection').style.display = 'block';
-                    }
-                }, 1000);
-            };
-        }
+        // We don't need to override registerProduct anymore
+        // The QR code generation is now handled in productApp.js
 
         function saveQRCode() {
-            if (qrSrc && qrValue) {
-                saveAs(qrSrc, qrValue + '.png');
+            var qrImg = document.getElementById('qrCodeImg');
+            if (qrImg && qrImg.src) {
+                // Convert the QR code image to blob and download
+                fetch(qrImg.src)
+                    .then(res => res.blob())
+                    .then(blob => {
+                        var productSN = qrImg.src.match(/data=([^&]+)/);
+                        var filename = productSN ? productSN[1] + '.png' : 'qr-code.png';
+                        saveAs(blob, filename);
+                    })
+                    .catch(err => {
+                        console.error('Error downloading QR code:', err);
+                        ToastHelper.error('Failed to download QR code');
+                    });
+            } else {
+                ToastHelper.error('No QR code available to download');
             }
         }
 
         // Initialize apps when page loads
         $(function() {
             console.log('Initializing apps...');
-            $(window).on('load', function() {
-                // Initialize all apps
-                if (typeof App !== 'undefined') {
-                    console.log('Initializing App...');
-                    App.init();
-                }
-                if (typeof AppSellManufacturer !== 'undefined') {
-                    console.log('Initializing AppSellManufacturer...');
-                    AppSellManufacturer.init();
-                }
-                if (typeof AppProductData !== 'undefined') {
-                    console.log('Initializing AppProductData...');
-                    AppProductData.init();
-                }
-                if (typeof AppSellerData !== 'undefined') {
-                    console.log('Initializing AppSellerData...');
-                    AppSellerData.init();
-                }
-            });
+            // Initialize all apps
+            if (typeof App !== 'undefined' && !App._initialized) {
+                console.log('Initializing App...');
+                App._initialized = true;
+                App.init();
+            }
+            if (typeof AppSellManufacturer !== 'undefined') {
+                console.log('Initializing AppSellManufacturer...');
+                AppSellManufacturer.init();
+            }
+            if (typeof AppProductData !== 'undefined') {
+                console.log('Initializing AppProductData...');
+                AppProductData.init();
+            }
+            if (typeof AppSellerData !== 'undefined') {
+                console.log('Initializing AppSellerData...');
+                AppSellerData.init();
+            }
         });
     </script>
 </body>

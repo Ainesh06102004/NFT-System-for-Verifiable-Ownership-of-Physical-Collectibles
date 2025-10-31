@@ -88,43 +88,43 @@
             <form>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="sellerCode" class="form-label">Seller Code</label>
-                        <input class="form-control" id="sellerCode" type="text" placeholder="e.g., SEL001" />
+                        <label for="SellerCode" class="form-label">Seller Code</label>
+                        <input class="form-control" id="SellerCode" type="text" placeholder="e.g., SEL001" />
                     </div>
                     <div class="form-group">
-                        <label for="sellerName" class="form-label">Seller Name</label>
-                        <input class="form-control" id="sellerName" type="text" placeholder="e.g., Best Electronics" />
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="sellerBrandName" class="form-label">Brand Name</label>
-                        <input class="form-control" id="sellerBrandName" type="text" placeholder="e.g., Best Buy" />
-                    </div>
-                    <div class="form-group">
-                        <label for="sellerLocation" class="form-label">Location</label>
-                        <input class="form-control" id="sellerLocation" type="text" placeholder="e.g., New York" />
+                        <label for="SellerName" class="form-label">Seller Name</label>
+                        <input class="form-control" id="SellerName" type="text" placeholder="e.g., Best Electronics" />
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="sellerManagerName" class="form-label">Manager Name</label>
-                        <input class="form-control" id="sellerManagerName" type="text" placeholder="e.g., John Doe" />
+                        <label for="SellerBrand" class="form-label">Brand Name</label>
+                        <input class="form-control" id="SellerBrand" type="text" placeholder="e.g., Best Buy" />
                     </div>
                     <div class="form-group">
-                        <label for="sellerManagerID" class="form-label">Manager ID</label>
-                        <input class="form-control" id="sellerManagerID" type="text" placeholder="e.g., MGR001" />
+                        <label for="SellerPhoneNumber" class="form-label">Phone Number</label>
+                        <input class="form-control" id="SellerPhoneNumber" type="text" placeholder="e.g., +1234567890" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="SellerManager" class="form-label">Manager Name</label>
+                        <input class="form-control" id="SellerManager" type="text" placeholder="e.g., John Doe" />
+                    </div>
+                    <div class="form-group">
+                        <label for="SellerAddress" class="form-label">Address</label>
+                        <input class="form-control" id="SellerAddress" type="text" placeholder="e.g., 123 Main St, New York" />
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="manufacturerID" class="form-label">Manufacturer ID</label>
-                    <input class="form-control" id="manufacturerID" type="text" placeholder="e.g., MFG001" />
+                    <label for="ManufacturerId" class="form-label">Manufacturer ID</label>
+                    <input class="form-control" id="ManufacturerId" type="text" placeholder="e.g., MFG001" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" onclick="AppSeller.registerProduct()">
+                <button type="button" class="btn btn-primary btn-lg btn-block btn-register">
                     Register Seller
                 </button>
             </form>
@@ -235,6 +235,40 @@
         </div>
     </div>
 
+    <!-- BrowserSync Status Indicator -->
+	<div id="browsersync-status" style="
+		position: fixed;
+		top: 20px;
+		right: 20px;
+		background: rgba(30, 30, 30, 0.95);
+		color: white;
+		padding: 8px 16px;
+		border-radius: 20px;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		font-weight: 500;
+		z-index: 99999;
+		font-family: 'Inter', sans-serif;
+	">
+		<span id="status-dot" style="
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #ffc107;
+		"></span>
+		<span id="status-text">Connecting...</span>
+	</div>
+	
+	<style>
+		/* Hide default BrowserSync notification */
+		#__bs_notify__ {
+			display: none !important;
+		}
+	</style>
+
     <!-- Scripts -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
     <script src="js/web3.min.js"></script>
@@ -244,6 +278,32 @@
     <script src="js/sellProductSeller.js"></script>
     <script src="js/productDataApp.js"></script>
     <script src="js/sellerDataApp.js"></script>
+    
+    <script>
+        // BrowserSync Status Monitor
+        (function() {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            if (typeof ___browserSync___ !== 'undefined') {
+                statusDot.style.background = '#28a745';
+                statusText.textContent = 'Connected';
+                
+                ___browserSync___.socket.on('disconnect', function() {
+                    statusDot.style.background = '#dc3545';
+                    statusText.textContent = 'Disconnected';
+                });
+                
+                ___browserSync___.socket.on('reconnect', function() {
+                    statusDot.style.background = '#28a745';
+                    statusText.textContent = 'Connected';
+                });
+            } else {
+                statusDot.style.background = '#6c757d';
+                statusText.textContent = 'No Live Reload';
+            }
+        })();
+    </script>
     
     <script>
         // Modal functions
@@ -265,8 +325,14 @@
 
         // Initialize apps when page loads
         $(function() {
-            if (typeof AppSeller !== 'undefined') AppSeller.init();
-            if (typeof AppSellSeller !== 'undefined') AppSellSeller.init();
+            if (typeof AppSeller !== 'undefined' && !AppSeller._initialized) {
+                AppSeller._initialized = true;
+                AppSeller.init();
+            }
+            if (typeof AppSellSeller !== 'undefined' && !AppSellSeller._initialized) {
+                AppSellSeller._initialized = true;
+                AppSellSeller.init();
+            }
             if (typeof AppProductData !== 'undefined') AppProductData.init();
             if (typeof AppSellerData !== 'undefined') AppSellerData.init();
         });

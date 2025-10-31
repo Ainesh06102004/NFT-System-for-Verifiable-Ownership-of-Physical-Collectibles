@@ -174,7 +174,5 @@ AppSellerData = {
 };
 
 $(function() {
-    $(window).load(function() {
-        AppSellerData.init();
-    })
-})
+    AppSellerData.init();
+});

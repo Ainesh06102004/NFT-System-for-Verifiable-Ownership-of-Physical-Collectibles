@@ -8,7 +8,8 @@ const ToastHelper = {
             container.style.position = 'fixed';
             container.style.top = '20px';
             container.style.right = '20px';
-            container.style.zIndex = '9999';
+            container.style.zIndex = '99999';
+            container.style.pointerEvents = 'none';
             document.body.appendChild(container);
         }
     },
@@ -37,6 +38,7 @@ const ToastHelper = {
             align-items: center;
             gap: 10px;
             font-size: 14px;
+            pointer-events: auto;
         `;
         
         toast.innerHTML = `

@@ -61,7 +61,9 @@ App = {
     },
 
     bindEvents: function() {
-
+        // Remove any existing handlers first to prevent duplicate transactions
+        $(document).off('click','.btn-register',App.getData);
+        // Then bind the new handler
         $(document).on('click','.btn-register',App.getData);
     },
 
@@ -128,7 +130,5 @@ App = {
 };
 
 $(function() {
-    $(window).load(function() {
-        App.init();
-    })
-})
+    AppVerify.init();
+});

@@ -62,12 +62,16 @@ App = {
     },
 
     bindEvents: function() {
-
+        // Remove any existing handlers first to prevent duplicate transactions
+        $(document).off('click','.btn-register',App.registerProduct);
+        // Then bind the new handler
         $(document).on('click','.btn-register',App.registerProduct);
     },
 
     registerProduct: function(event) {
-        event.preventDefault();
+        if (event) {
+            event.preventDefault();
+        }
 
         var productInstance;
 
@@ -76,6 +80,12 @@ App = {
         var productSN = document.getElementById('productSN').value;
         var productBrand = document.getElementById('productBrand').value;
         var productPrice = document.getElementById('productPrice').value;
+
+        // Validate inputs
+        if (!manufacturerID || !productName || !productSN || !productBrand || !productPrice) {
+            ToastHelper.error('Please fill in all fields before submitting.');
+            return;
+        }
 
         // Console log input details
         console.log('=== ADD PRODUCT REQUEST ===');
@@ -116,6 +126,24 @@ App = {
                 // Show success toast
                 ToastHelper.success(`Product "${productName}" added successfully! TX: ${result.tx.substring(0, 10)}...`);
 
+                // Generate and show QR code (check which page we're on)
+                var qrValue = productSN;
+                var src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrValue}`;
+                
+                // For addProduct.html page
+                if (document.getElementById('qr-section')) {
+                    document.getElementById('qr-section').style.display = 'block';
+                    document.getElementById('imgQR').src = src;
+                    document.getElementById('qr-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                
+                // For manufacturer.html modal
+                if (document.getElementById('qrCodeSection')) {
+                    document.getElementById('qrCodeImg').src = src;
+                    document.getElementById('qrCodeSection').style.display = 'block';
+                }
+
+                // Clear form fields
                 document.getElementById('manufacturerID').value='';
                 document.getElementById('productName').value='';
                 document.getElementById('productSN').value='';
@@ -134,10 +162,12 @@ App = {
 
 };
 
+// Initialize only if not already initialized (to prevent double initialization)
 $(function() {
-
-    $(window).load(function() {
+    if (!App._initialized) {
+        console.log('jQuery ready, initializing App...');
+        App._initialized = true;
         App.init();
-    })
-})
+    }
+});
 

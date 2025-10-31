@@ -170,7 +170,5 @@ AppProductData = {
 };
 
 $(function() {
-    $(window).load(function() {
-        AppProductData.init();
-    })
-})
+    AppProductData.init();
+});

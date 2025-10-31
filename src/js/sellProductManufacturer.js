@@ -62,7 +62,9 @@ AppSellManufacturer = {
     },
 
     bindEvents: function() {
-
+        // Remove any existing handlers first to prevent duplicate transactions
+        $(document).off('click','.btn-sell-manufacturer',AppSellManufacturer.manufacturerSellProduct);
+        // Then bind the new handler
         $(document).on('click','.btn-sell-manufacturer',AppSellManufacturer.manufacturerSellProduct);
     },
 
@@ -122,8 +124,5 @@ AppSellManufacturer = {
 };
 
 $(function() {
-
-    $(window).load(function() {
-        AppSellManufacturer.init();
-    })
-})
+    AppSellManufacturer.init();
+});
