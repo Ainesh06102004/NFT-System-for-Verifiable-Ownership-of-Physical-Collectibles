@@ -6,11 +6,18 @@ App = {
         return await App.initWeb3();
     },
 
-    initWeb3: function() {
-        if(window.web3) {
+    initWeb3: async function() {
+        if(window.ethereum) {
+            App.web3Provider=window.ethereum;
+            try {
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+            } catch (error) {
+                console.error("User denied account access");
+            }
+        } else if(window.web3) {
             App.web3Provider=window.web3.currentProvider;
         } else {
-            App.web3Provider=new Web3.proviers.HttpProvider('http://localhost:7545');
+            App.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
         }
 
         web3 = new Web3(App.web3Provider);
@@ -52,7 +59,7 @@ App = {
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
-                return productInstance.getPurchaseHistory(web3.fromAscii(consumerCode),{from:account});
+                return productInstance.getPurchaseHistory(web3.utils.asciiToHex(consumerCode),{from:account});
 
             }).then(function(result){
                 
@@ -62,16 +69,16 @@ App = {
                 // console.log(result);
                 
                 for(var k=0;k<result[0].length;k++){
-                    productSNs[k]=web3.toAscii(result[0][k]);
+                    productSNs[k]=web3.utils.hexToAscii(result[0][k]);
                 }
 
                 for(var k=0;k<result[1].length;k++){
-                    sellerCodes[k]=web3.toAscii(result[1][k]);
+                    sellerCodes[k]=web3.utils.hexToAscii(result[1][k]);
 
                 }
 
                 for(var k=0;k<result[2].length;k++){
-                    manufacturerCodes[k]=web3.toAscii(result[2][k]);
+                    manufacturerCodes[k]=web3.utils.hexToAscii(result[2][k]);
                 }
                 
 

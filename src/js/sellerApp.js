@@ -7,11 +7,18 @@ App = {
         return await App.initWeb3();
     },
 
-    initWeb3: function() {
-        if(window.web3) {
+    initWeb3: async function() {
+        if(window.ethereum) {
+            App.web3Provider=window.ethereum;
+            try {
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+            } catch (error) {
+                console.error("User denied account access");
+            }
+        } else if(window.web3) {
             App.web3Provider=window.web3.currentProvider;
         } else {
-            App.web3Provider=new Web3.proviers.HttpProvider('http://localhost:7545');
+            App.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
         }
 
         web3 = new Web3(App.web3Provider);
@@ -62,7 +69,7 @@ App = {
 
             App.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
-                return productInstance.addSeller(web3.fromAscii(ManufacturerId),web3.fromAscii(sellerName),web3.fromAscii(sellerBrand), web3.fromAscii(sellerCode), sellerPhoneNumber, web3.fromAscii(sellerManager), web3.fromAscii(sellerAddress), {from:account});
+                return productInstance.addSeller(web3.utils.asciiToHex(ManufacturerId),web3.utils.asciiToHex(sellerName),web3.utils.asciiToHex(sellerBrand), web3.utils.asciiToHex(sellerCode), sellerPhoneNumber, web3.utils.asciiToHex(sellerManager), web3.utils.asciiToHex(sellerAddress), {from:account});
              }).then(function(result){
                 console.log(result);
                 window.location.reload();
