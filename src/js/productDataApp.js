@@ -21,6 +21,30 @@ App = {
         }
 
         web3 = new Web3(App.web3Provider);
+        
+        // Ensure web3.utils is available - create it manually if needed
+        if(!web3.utils || typeof web3.utils.asciiToHex === 'undefined') {
+            console.log('Initializing web3.utils manually');
+            web3.utils = {
+                asciiToHex: function(str) {
+                    let hex = '';
+                    for(let i = 0; i < str.length; i++) {
+                        hex += str.charCodeAt(i).toString(16).padStart(2, '0');
+                    }
+                    return '0x' + hex;
+                },
+                hexToAscii: function(hex) {
+                    hex = hex.toString().replace(/^0x/, '');
+                    let str = '';
+                    for(let i = 0; i < hex.length; i += 2) {
+                        const code = parseInt(hex.substr(i, 2), 16);
+                        if(code !== 0) str += String.fromCharCode(code);
+                    }
+                    return str;
+                }
+            };
+        }
+        
         return App.initContract();
     },
 
