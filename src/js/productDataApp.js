@@ -45,23 +45,35 @@ App = {
         event.preventDefault();
         var sellerCode = document.getElementById('sellerCode').value;
 
+        // Console log query details
+        console.log('=== QUERY PRODUCTS LIST ===');
+        console.log('Seller Code:', sellerCode);
+        console.log('==========================');
+
+        ToastHelper.info('Fetching products... Please wait.');
+
         var productInstance;
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.queryProductsList(web3.utils.asciiToHex(sellerCode),{from:account});
 
             }).then(function(result){
+                console.log('✅ Query Successful!');
+                console.log('Raw Result:', result);
                 
                 //console.log()
                 var productIds=[];
@@ -119,8 +131,15 @@ App = {
                 }
                 document.getElementById('logdata').innerHTML += t;
                 document.getElementById('add').innerHTML=account;
+
+                const productCount = result[0].length;
+                console.log(`Found ${productCount} product(s) for seller ${sellerCode}`);
+                ToastHelper.success(`Found ${productCount} product(s) for seller ${sellerCode}`);
+
            }).catch(function(err){
-               console.log(err.message);
+               console.error('❌ Query Failed:', err.message);
+               console.error('Full Error:', err);
+               ToastHelper.error(`Failed to query products: ${err.message}`);
            })
         })
     }

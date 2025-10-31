@@ -55,29 +55,53 @@ App = {
         var sellerAddress = document.getElementById('SellerAddress').value;
         var ManufacturerId = document.getElementById('ManufacturerId').value;
        
+        // Console log seller details
+        console.log('=== ADD SELLER REQUEST ===');
+        console.log('Manufacturer ID:', ManufacturerId);
+        console.log('Seller Name:', sellerName);
+        console.log('Seller Brand:', sellerBrand);
+        console.log('Seller Code:', sellerCode);
+        console.log('Seller Phone:', sellerPhoneNumber);
+        console.log('Seller Manager:', sellerManager);
+        console.log('Seller Address:', sellerAddress);
+        console.log('========================');
+
+        ToastHelper.info('Adding seller... Please wait for transaction confirmation.');
         
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
-            console.log(accounts);
+            console.log('Connected Accounts:', accounts);
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.addSeller(web3.utils.asciiToHex(ManufacturerId),web3.utils.asciiToHex(sellerName),web3.utils.asciiToHex(sellerBrand), web3.utils.asciiToHex(sellerCode), sellerPhoneNumber, web3.utils.asciiToHex(sellerManager), web3.utils.asciiToHex(sellerAddress), {from:account});
              }).then(function(result){
-                console.log(result);
-                window.location.reload();
-                document.getElementById('sellerName').innerHTML='';
-                document.getElementById('sellerBrand').innerHTML='';
+                console.log('✅ Transaction Successful!');
+                console.log('Transaction Hash:', result.tx);
+                console.log('Block Number:', result.receipt.blockNumber);
+                console.log('Gas Used:', result.receipt.gasUsed.toString());
+                console.log('Full Result:', result);
+
+                ToastHelper.success(`Seller "${sellerName}" added successfully! Page will reload.`);
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
 
             }).catch(function(err){
-                console.log(err.message);
+                console.error('❌ Transaction Failed:', err.message);
+                console.error('Full Error:', err);
+                ToastHelper.error(`Failed to add seller: ${err.message}`);
             });
         });
     }

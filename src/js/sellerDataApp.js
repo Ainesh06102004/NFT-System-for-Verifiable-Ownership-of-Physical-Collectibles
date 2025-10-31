@@ -45,23 +45,35 @@ App = {
         event.preventDefault();
         var manufacturerCode = document.getElementById('manufacturerCode').value;
 
+        // Console log query details
+        console.log('=== QUERY SELLERS LIST ===');
+        console.log('Manufacturer Code:', manufacturerCode);
+        console.log('=========================');
+
+        ToastHelper.info('Fetching sellers... Please wait.');
+
         var productInstance;
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.querySellersList(web3.utils.asciiToHex(manufacturerCode),{from:account});
 
             }).then(function(result){
+                console.log('✅ Query Successful!');
+                console.log('Raw Result:', result);
                 
                 var sellerId=[];
                 var sellerName=[];
@@ -123,8 +135,15 @@ App = {
                 }
                 document.getElementById('logdata').innerHTML += t;
                 document.getElementById('add').innerHTML=account;
+
+                const sellerCount = result[0].length;
+                console.log(`Found ${sellerCount} seller(s) for manufacturer ${manufacturerCode}`);
+                ToastHelper.success(`Found ${sellerCount} seller(s) for manufacturer ${manufacturerCode}`);
+
            }).catch(function(err){
-               console.log(err.message);
+               console.error('❌ Query Failed:', err.message);
+               console.error('Full Error:', err);
+               ToastHelper.error(`Failed to query sellers: ${err.message}`);
            })
         })
     }

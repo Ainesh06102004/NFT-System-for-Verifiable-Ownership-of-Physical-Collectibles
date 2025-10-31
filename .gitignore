@@ -4,6 +4,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+package-lock.json
+
 # Build outputs (keeping this as it's generated from compilation)
 # build/
 

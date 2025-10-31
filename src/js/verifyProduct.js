@@ -45,32 +45,49 @@ App = {
         event.preventDefault();
         var productSN = document.getElementById('productSN').value;
         var consumerCode = document.getElementById('consumerCode').value;
+        
+        // Console log verification details
+        console.log('=== VERIFY PRODUCT REQUEST ===');
+        console.log('Product Serial Number:', productSN);
+        console.log('Consumer Code:', consumerCode);
+        console.log('============================');
+
+        ToastHelper.info('Verifying product... Please wait.');
+
         var productInstance;
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
+            
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.verifyProduct(web3.utils.asciiToHex(productSN), web3.utils.asciiToHex(consumerCode),{from:account});
 
             }).then(function(result){
                 
-                // console.log(result);
+                console.log('✅ Verification Result:', result);
 
                 var t= "";
 
                 var tr="<tr>";
                 if(result){
                     tr+="<td>"+ "Genuine Product."+"</td>";
+                    console.log('✅ GENUINE PRODUCT!');
+                    ToastHelper.success('✓ Product is GENUINE! This product belongs to the consumer.');
                 }else{
                     tr+="<td>"+ "Fake Product."+"</td>";
+                    console.log('❌ FAKE PRODUCT!');
+                    ToastHelper.error('✗ WARNING: FAKE PRODUCT! This product does not belong to this consumer.');
                 }
                 tr+="</tr>";
                 t+=tr;
@@ -78,7 +95,9 @@ App = {
                 document.getElementById('logdata').innerHTML = t;
                 document.getElementById('add').innerHTML=account;
            }).catch(function(err){
-               console.log(err.message);
+               console.error('❌ Verification Failed:', err.message);
+               console.error('Full Error:', err);
+               ToastHelper.error(`Verification failed: ${err.message}`);
            })
         })
     }

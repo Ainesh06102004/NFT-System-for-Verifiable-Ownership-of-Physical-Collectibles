@@ -45,23 +45,35 @@ App = {
         event.preventDefault();
         var consumerCode = document.getElementById('consumerCode').value;
 
+        // Console log query details
+        console.log('=== CONSUMER PURCHASE HISTORY ===');
+        console.log('Consumer Code:', consumerCode);
+        console.log('================================');
+
+        ToastHelper.info('Fetching purchase history... Please wait.');
+
         var productInstance;
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.getPurchaseHistory(web3.utils.asciiToHex(consumerCode),{from:account});
 
             }).then(function(result){
+                console.log('✅ Query Successful!');
+                console.log('Raw Result:', result);
                 
                 var productSNs=[];
                 var sellerCodes=[];
@@ -99,8 +111,15 @@ App = {
                 }
                 document.getElementById('logdata').innerHTML += t;
                 document.getElementById('add').innerHTML=account;
+
+                const purchaseCount = result[0].length;
+                console.log(`Found ${purchaseCount} purchase(s) for consumer ${consumerCode}`);
+                ToastHelper.success(`Found ${purchaseCount} purchase(s) in history`);
+
            }).catch(function(err){
-               console.log(err.message);
+               console.error('❌ Query Failed:', err.message);
+               console.error('Full Error:', err);
+               ToastHelper.error(`Failed to fetch purchase history: ${err.message}`);
            })
         })
     }

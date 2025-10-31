@@ -53,22 +53,44 @@ App = {
         var productBrand = document.getElementById('productBrand').value;
         var productPrice = document.getElementById('productPrice').value;
 
+        // Console log input details
+        console.log('=== ADD PRODUCT REQUEST ===');
+        console.log('Manufacturer ID:', manufacturerID);
+        console.log('Product Name:', productName);
+        console.log('Product Serial Number:', productSN);
+        console.log('Product Brand:', productBrand);
+        console.log('Product Price:', productPrice);
+        console.log('========================');
+
+        // Show loading toast
+        ToastHelper.info('Processing... Please wait for transaction confirmation.');
+
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
-            console.log(accounts);
+            console.log('Connected Accounts:', accounts);
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.addProduct(web3.utils.asciiToHex(manufacturerID),web3.utils.asciiToHex(productName), web3.utils.asciiToHex(productSN), web3.utils.asciiToHex(productBrand), productPrice, {from:account});
              }).then(function(result){
-                // console.log(result);
+                console.log('✅ Transaction Successful!');
+                console.log('Transaction Hash:', result.tx);
+                console.log('Block Number:', result.receipt.blockNumber);
+                console.log('Gas Used:', result.receipt.gasUsed.toString());
+                console.log('Full Result:', result);
+
+                // Show success toast
+                ToastHelper.success(`Product "${productName}" added successfully! TX: ${result.tx.substring(0, 10)}...`);
 
                 document.getElementById('manufacturerID').value='';
                 document.getElementById('productName').value='';
@@ -77,7 +99,9 @@ App = {
                 document.getElementById('productPrice').value='';
 
             }).catch(function(err){
-                console.log(err.message);
+                console.error('❌ Transaction Failed:', err.message);
+                console.error('Full Error:', err);
+                ToastHelper.error(`Failed to add product: ${err.message}`);
             });
         });
     }

@@ -50,28 +50,48 @@ App = {
         var productSN = document.getElementById('productSN').value;
         var sellerCode = document.getElementById('sellerCode').value;
  
+        // Console log sale details
+        console.log('=== MANUFACTURER SELL PRODUCT ===');
+        console.log('Product Serial Number:', productSN);
+        console.log('Seller Code:', sellerCode);
+        console.log('================================');
+
+        ToastHelper.info('Processing sale to seller... Please wait.');
+
         //window.ethereum.enable();
         web3.eth.getAccounts(function(error,accounts){
 
             if(error) {
-                console.log(error);
+                console.error('❌ Error getting accounts:', error);
+                ToastHelper.error('Failed to get account. Please connect MetaMask.');
+                return;
             }
 
-            console.log(accounts);
+            console.log('Connected Accounts:', accounts);
             var account=accounts[0];
-            // console.log(account);
+            console.log('Using Account:', account);
 
             App.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
+                console.log('Contract Instance:', productInstance.address);
                 return productInstance.manufacturerSellProduct(web3.utils.asciiToHex(productSN),web3.utils.asciiToHex(sellerCode), {from:account});
              }).then(function(result){
-                // console.log(result);
-                window.location.reload();
-                document.getElementById('sellerName').innerHTML='';
-                document.getElementById('sellerBrand').innerHTML='';
+                console.log('✅ Transaction Successful!');
+                console.log('Transaction Hash:', result.tx);
+                console.log('Block Number:', result.receipt.blockNumber);
+                console.log('Gas Used:', result.receipt.gasUsed.toString());
+                console.log('Full Result:', result);
+
+                ToastHelper.success(`Product ${productSN} sold to seller ${sellerCode}! Page will reload.`);
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
 
             }).catch(function(err){
-                console.log(err.message);
+                console.error('❌ Transaction Failed:', err.message);
+                console.error('Full Error:', err);
+                ToastHelper.error(`Failed to sell product: ${err.message}`);
             });
         });
     }
