@@ -630,15 +630,17 @@ tr:last-child td {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--accent-color);
-    border-radius: 16px;
+    background: linear-gradient(135deg, #e9d5ff 0%, #ddd6fe 100%);
+    border-radius: 20px;
 }
 
 .action-card-icon svg {
-    width: 32px;
-    height: 32px;
-    color: white;
+    width: 36px;
+    height: 36px;
+    color: #7c3aed;
+    flex-shrink: 0;
     display: block;
+    position: relative;
 }
 
 .action-card h3 {
