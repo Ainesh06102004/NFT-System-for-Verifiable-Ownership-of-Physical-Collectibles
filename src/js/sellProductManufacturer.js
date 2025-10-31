@@ -1,27 +1,27 @@
-App = {
+AppSellManufacturer = {
 
     web3Provider: null,
     contracts: {},
 
     init: async function() {
-        return await App.initWeb3();
+        return await AppSellManufacturer.initWeb3();
     },
 
     initWeb3: async function() {
         if(window.ethereum) {
-            App.web3Provider=window.ethereum;
+            AppSellManufacturer.web3Provider=window.ethereum;
             try {
                 await window.ethereum.request({ method: 'eth_requestAccounts' });
             } catch (error) {
                 console.error("User denied account access");
             }
         } else if(window.web3) {
-            App.web3Provider=window.web3.currentProvider;
+            AppSellManufacturer.web3Provider=window.web3.currentProvider;
         } else {
-            App.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
+            AppSellManufacturer.web3Provider=new Web3.providers.HttpProvider('http://localhost:7545');
         }
 
-        web3 = new Web3(App.web3Provider);
+        web3 = new Web3(AppSellManufacturer.web3Provider);
         
         // Ensure web3.utils is available - create it manually if needed
         if(!web3.utils || typeof web3.utils.asciiToHex === 'undefined') {
@@ -46,7 +46,7 @@ App = {
             };
         }
         
-        return App.initContract();
+        return AppSellManufacturer.initContract();
     },
 
     initContract: function() {
@@ -54,24 +54,24 @@ App = {
         $.getJSON('product.json',function(data){
 
             var productArtifact=data;
-            App.contracts.product=TruffleContract(productArtifact);
-            App.contracts.product.setProvider(App.web3Provider);
+            AppSellManufacturer.contracts.product=TruffleContract(productArtifact);
+            AppSellManufacturer.contracts.product.setProvider(AppSellManufacturer.web3Provider);
         });
 
-        return App.bindEvents();
+        return AppSellManufacturer.bindEvents();
     },
 
     bindEvents: function() {
 
-        $(document).on('click','.btn-register',App.registerProduct);
+        $(document).on('click','.btn-sell-manufacturer',AppSellManufacturer.manufacturerSellProduct);
     },
 
-    registerProduct: function(event) {
+    manufacturerSellProduct: function(event) {
         event.preventDefault();
 
         var productInstance;
 
-        var productSN = document.getElementById('productSN').value;
+        var productSN = document.getElementById('sellProductSN').value;
         var sellerCode = document.getElementById('sellerCode').value;
  
         // Console log sale details
@@ -95,7 +95,7 @@ App = {
             var account=accounts[0];
             console.log('Using Account:', account);
 
-            App.contracts.product.deployed().then(function(instance){
+            AppSellManufacturer.contracts.product.deployed().then(function(instance){
                 productInstance=instance;
                 console.log('Contract Instance:', productInstance.address);
                 return productInstance.manufacturerSellProduct(web3.utils.asciiToHex(productSN),web3.utils.asciiToHex(sellerCode), {from:account});
@@ -124,6 +124,6 @@ App = {
 $(function() {
 
     $(window).load(function() {
-        App.init();
+        AppSellManufacturer.init();
     })
 })

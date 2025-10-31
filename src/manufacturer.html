@@ -113,7 +113,7 @@
                     <input class="form-control" id="productPrice" name="productPrice" type="text" placeholder="e.g., 999" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" id="registerProduct" onclick="App.registerProduct()">
+                <button type="submit" class="btn btn-primary btn-lg btn-block btn-register" id="registerProduct">
                     Add Product to Blockchain
                 </button>
             </form>
@@ -149,7 +149,7 @@
                     <input class="form-control" id="sellerCode" name="sellerCode" type="text" placeholder="e.g., SEL001" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" id="sellToSellerBtn" onclick="AppSellManufacturer.manufacturerSellProduct()">
+                <button type="submit" class="btn btn-primary btn-lg btn-block btn-sell-manufacturer" id="sellToSellerBtn">
                     Transfer to Seller
                 </button>
             </form>
@@ -169,7 +169,7 @@
                     <input class="form-control" id="querySellerCode" name="querySellerCode" type="text" placeholder="e.g., SEL001" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" id="queryProductsBtn" onclick="AppProductData.queryProductsList()">
+                <button type="submit" class="btn btn-primary btn-lg btn-block btn-query-products" id="queryProductsBtn">
                     Query Products
                 </button>
             </form>
@@ -209,7 +209,7 @@
                     <input class="form-control" id="queryManufacturerID" name="queryManufacturerID" type="text" placeholder="e.g., MFG001" />
                 </div>
 
-                <button type="button" class="btn btn-primary btn-lg btn-block" id="querySellersBtn" onclick="AppSellerData.querySellersList()">
+                <button type="submit" class="btn btn-primary btn-lg btn-block btn-query-sellers" id="querySellersBtn">
                     Query Sellers
                 </button>
             </form>
@@ -293,10 +293,26 @@
 
         // Initialize apps when page loads
         $(function() {
-            if (typeof App !== 'undefined') App.init();
-            if (typeof AppSellManufacturer !== 'undefined') AppSellManufacturer.init();
-            if (typeof AppProductData !== 'undefined') AppProductData.init();
-            if (typeof AppSellerData !== 'undefined') AppSellerData.init();
+            console.log('Initializing apps...');
+            $(window).on('load', function() {
+                // Initialize all apps
+                if (typeof App !== 'undefined') {
+                    console.log('Initializing App...');
+                    App.init();
+                }
+                if (typeof AppSellManufacturer !== 'undefined') {
+                    console.log('Initializing AppSellManufacturer...');
+                    AppSellManufacturer.init();
+                }
+                if (typeof AppProductData !== 'undefined') {
+                    console.log('Initializing AppProductData...');
+                    AppProductData.init();
+                }
+                if (typeof AppSellerData !== 'undefined') {
+                    console.log('Initializing AppSellerData...');
+                    AppSellerData.init();
+                }
+            });
         });
     </script>
 </body>

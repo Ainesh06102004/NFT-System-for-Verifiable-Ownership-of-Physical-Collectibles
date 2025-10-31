@@ -215,6 +215,22 @@ p {
 .role-card-icon {
     font-size: 3rem;
     margin-bottom: var(--space-md);
+    width: 80px;
+    height: 80px;
+    background: var(--accent-color);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.role-card-icon svg {
+    width: 40px;
+    height: 40px;
+    color: white;
+    display: block;
 }
 
 .role-card h3 {
@@ -582,9 +598,13 @@ tr:last-child td {
 /* Action Cards */
 .action-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--space-lg);
     margin-top: var(--space-lg);
+}
+
+.action-cards.three-col {
+    grid-template-columns: repeat(3, 1fr);
 }
 
 .action-card {
@@ -604,20 +624,21 @@ tr:last-child td {
 }
 
 .action-card-icon {
-    width: 48px;
-    height: 48px;
+    width: 64px;
+    height: 64px;
     margin: 0 auto var(--space-md);
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--accent-light);
-    border-radius: var(--radius-md);
+    background-color: var(--accent-color);
+    border-radius: 16px;
 }
 
 .action-card-icon svg {
-    width: 28px;
-    height: 28px;
-    stroke: var(--accent-primary);
+    width: 32px;
+    height: 32px;
+    color: white;
+    display: block;
 }
 
 .action-card h3 {
@@ -681,7 +702,75 @@ tr:last-child td {
     font-weight: 700;
 }
 
+/* Feature Grid for Why Blockchain Section */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-xl);
+    margin-top: var(--space-xxl);
+}
+
+.feature-item {
+    text-align: center;
+    padding: var(--space-lg);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-color);
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+    border: 2px solid rgba(99, 102, 241, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-lg);
+}
+
+.feature-icon svg {
+    width: 40px;
+    height: 40px;
+    color: var(--accent-color);
+    display: block;
+}
+
+.feature-item h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+    color: var(--text-primary);
+}
+
+.feature-item p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
 /* Responsive */
+@media (max-width: 1200px) {
+    .action-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .action-cards.three-col {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 1024px) {
     .role-cards.four-col {
         grid-template-columns: repeat(2, 1fr);
@@ -702,6 +791,15 @@ tr:last-child td {
     .nav-links {
         flex-direction: column;
         gap: var(--space-sm);
+    }
+    
+    .action-cards,
+    .action-cards.three-col {
+        grid-template-columns: 1fr;
+    }
+    
+    .feature-grid {
+        grid-template-columns: 1fr;
     }
     
     .role-cards,
