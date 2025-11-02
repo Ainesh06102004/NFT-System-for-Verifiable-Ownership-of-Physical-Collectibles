@@ -21356,12 +21356,12 @@
     "5777": {
       "events": {},
       "links": {},
-      "address": "0x4142Ff696889BFae4B28B99D340B4D5E0a826B8c",
-      "transactionHash": "0x92416acaab6cdafb01f9aa3a0f355e37469d2ba22741d952c63d3c8fb47941d8"
+      "address": "0x59eEe5653fAbe8B356b503b6037dfE32eD734754",
+      "transactionHash": "0x801a8f78847a239bfa5124973e7713d0f49e42186e673768f2969eb2c58dbedf"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-10-31T11:21:12.212Z",
+  "updatedAt": "2025-11-02T15:45:32.948Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

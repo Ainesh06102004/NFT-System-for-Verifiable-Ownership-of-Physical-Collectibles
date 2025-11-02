@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steganography Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .image-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .image-container img,
+        .image-container canvas {
+            max-width: 100%;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            margin: 10px 0;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .result.error {
+            border-left-color: #dc3545;
+        }
+        
+        .result h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .result.error h3 {
+            color: #dc3545;
+        }
+        
+        .result p {
+            color: #333;
+            font-size: 16px;
+            word-break: break-all;
+        }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .info-box p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Steganography Test</h1>
+        <p class="subtitle">Testing LSB steganography to hide text in images</p>
+        
+        <div class="info-box">
+            <h4>📋 How this works:</h4>
+            <p>
+                1. We'll generate a test image using HTML5 Canvas<br>
+                2. Embed your text (like a product serial number) into the image pixels<br>
+                3. Download the steganographic image<br>
+                4. Upload it back to extract and verify the hidden text
+            </p>
+        </div>
+
+        <!-- Step 1: Generate Base Image & Embed Text -->
+        <div class="section">
+            <h2>Step 1: Generate Image with Hidden Text</h2>
+            
+            <div class="form-group">
+                <label for="secretText">Text to Hide (e.g., Product Serial Number):</label>
+                <input type="text" id="secretText" placeholder="Enter text like SN12345" value="SN12345">
+            </div>
+            
+            <div class="form-group">
+                <label for="brandName">Brand Name (for image design):</label>
+                <input type="text" id="brandName" placeholder="e.g., Apple" value="Apple">
+            </div>
+            
+            <div class="form-group">
+                <label for="productName">Product Name (for image design):</label>
+                <input type="text" id="productName" placeholder="e.g., iPhone 15" value="iPhone 15">
+            </div>
+            
+            <button onclick="generateAndEmbed()">Generate Steganographic Image</button>
+            
+            <div id="embedResult" class="image-container" style="display: none;">
+                <canvas id="outputCanvas"></canvas>
+                <br>
+                <button onclick="downloadImage()">📥 Download Image</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Upload & Extract Text -->
+        <div class="section">
+            <h2>Step 2: Extract Hidden Text from Image</h2>
+            
+            <div class="form-group">
+                <label for="uploadImage">Upload Steganographic Image:</label>
+                <input type="file" id="uploadImage" accept="image/png" onchange="extractFromUpload()">
+            </div>
+            
+            <div id="extractResult" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Steganography with HMAC Authentication
+         * Embeds encrypted & signed data in image pixels
+         */
+
+        // SECRET KEY - In production, this should be securely stored on server/manufacturer side
+        const SECRET_KEY = 'MANUFACTURER_SECRET_KEY_2025';
+
+        // Simple HMAC-SHA256 implementation
+        async function generateHMAC(message, key) {
+            const encoder = new TextEncoder();
+            const keyData = encoder.encode(key);
+            const messageData = encoder.encode(message);
+            
+            const cryptoKey = await crypto.subtle.importKey(
+                'raw',
+                keyData,
+                { name: 'HMAC', hash: 'SHA-256' },
+                false,
+                ['sign']
+            );
+            
+            const signature = await crypto.subtle.sign('HMAC', cryptoKey, messageData);
+            const hashArray = Array.from(new Uint8Array(signature));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // Verify HMAC signature
+        async function verifyHMAC(message, signature, key) {
+            const expectedSignature = await generateHMAC(message, key);
+            return expectedSignature === signature;
+        }
+
+        // Generate a base image with branding
+        function generateBaseImage(brand, product) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 400;
+            canvas.height = 400;
+            
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add texture/noise for better steganography capacity
+            for (let i = 0; i < 5000; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 2;
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.1})`;
+                ctx.fillRect(x, y, size, size);
+            }
+            
+            // Add text overlay
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Brand name
+            ctx.fillText(brand, canvas.width / 2, canvas.height / 2 - 50);
+            
+            // Product name
+            ctx.font = '24px Arial';
+            ctx.fillText(product, canvas.width / 2, canvas.height / 2 + 10);
+            
+            // Authenticity badge
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('🔒 AUTHENTIC PRODUCT', canvas.width / 2, canvas.height / 2 + 70);
+            
+            // Decorative border
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+            
+            return canvas;
+        }
+
+        // Embed text into image using LSB steganography
+        function embedText(canvas, text) {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // Add delimiter to mark end of message
+            const message = text + '\0';
+            
+            // Convert message to binary
+            let binaryMessage = '';
+            for (let i = 0; i < message.length; i++) {
+                const binary = message.charCodeAt(i).toString(2).padStart(8, '0');
+                binaryMessage += binary;
+            }
+            
+            console.log('Embedding message:', text);
+            console.log('Binary length:', binaryMessage.length, 'bits');
+            console.log('Image capacity:', Math.floor(data.length / 4) * 3, 'bits');
+            
+            // Check capacity
+            const maxCapacity = Math.floor(data.length / 4) * 3;
+            if (binaryMessage.length > maxCapacity) {
+                throw new Error('Message too long for this image!');
+            }
+            
+            // Embed message in LSB of RGB channels (skip alpha)
+            let messageIndex = 0;
+            for (let i = 0; i < data.length && messageIndex < binaryMessage.length; i++) {
+                if (i % 4 !== 3) { // Skip alpha channel
+                    // Set LSB to message bit
+                    data[i] = (data[i] & 0xFE) | parseInt(binaryMessage[messageIndex]);
+                    messageIndex++;
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+            console.log('✅ Message embedded successfully!');
+            return canvas;
+        }
+
+        // Extract text from image using LSB steganography
+        function extractText(canvas) {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // Extract bits from LSB
+            let binaryMessage = '';
+            for (let i = 0; i < data.length; i++) {
+                if (i % 4 !== 3) { // Skip alpha channel
+                    binaryMessage += (data[i] & 1).toString();
+                }
+            }
+            
+            // Convert binary to text
+            let message = '';
+            for (let i = 0; i < binaryMessage.length; i += 8) {
+                const byte = binaryMessage.substr(i, 8);
+                const charCode = parseInt(byte, 2);
+                
+                // Stop at null terminator
+                if (charCode === 0) break;
+                
+                message += String.fromCharCode(charCode);
+            }
+            
+            console.log('Extracted message:', message);
+            return message;
+        }
+
+        // Generate and embed with authentication
+        async function generateAndEmbed() {
+            try {
+                const secretText = document.getElementById('secretText').value;
+                const brandName = document.getElementById('brandName').value;
+                const productName = document.getElementById('productName').value;
+                
+                if (!secretText) {
+                    alert('Please enter text to hide!');
+                    return;
+                }
+                
+                // Generate HMAC signature for the serial number
+                const signature = await generateHMAC(secretText, SECRET_KEY);
+                console.log('Generated signature:', signature);
+                
+                // Create authenticated message: SerialNumber|Signature
+                const authenticatedMessage = `${secretText}|${signature}`;
+                console.log('Embedding authenticated message');
+                
+                // Generate base image
+                const baseCanvas = generateBaseImage(brandName, productName);
+                
+                // Embed authenticated message
+                const stegoCanvas = embedText(baseCanvas, authenticatedMessage);
+                
+                // Display result
+                const outputCanvas = document.getElementById('outputCanvas');
+                const ctx = outputCanvas.getContext('2d');
+                outputCanvas.width = stegoCanvas.width;
+                outputCanvas.height = stegoCanvas.height;
+                ctx.drawImage(stegoCanvas, 0, 0);
+                
+                document.getElementById('embedResult').style.display = 'block';
+                
+                // Show success message
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'result';
+                resultDiv.innerHTML = `
+                    <h3>✅ Success!</h3>
+                    <p><strong>Serial Number:</strong> ${secretText}</p>
+                    <p><strong>Signature:</strong> ${signature.substring(0, 20)}...</p>
+                    <p><strong>Security:</strong> Image is cryptographically signed! 🔐</p>
+                    <p>Image size: ${stegoCanvas.width}x${stegoCanvas.height}px</p>
+                    <p>Download this image and upload it below to verify!</p>
+                `;
+                
+                const existing = document.getElementById('embedResult').querySelector('.result');
+                if (existing) existing.remove();
+                document.getElementById('embedResult').appendChild(resultDiv);
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        // Download image
+        function downloadImage() {
+            const canvas = document.getElementById('outputCanvas');
+            const link = document.createElement('a');
+            const secretText = document.getElementById('secretText').value;
+            link.download = `stego-${secretText}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Extract and verify authenticated data from uploaded image
+        async function extractFromUpload() {
+            const file = document.getElementById('uploadImage').files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    try {
+                        // Draw image to canvas
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        
+                        // Extract hidden text
+                        const extractedText = extractText(canvas);
+                        
+                        const resultDiv = document.getElementById('extractResult');
+                        
+                        if (!extractedText) {
+                            resultDiv.className = 'result error';
+                            resultDiv.innerHTML = `
+                                <h3>❌ No Hidden Data Found</h3>
+                                <p>This image doesn't contain steganographic data.</p>
+                            `;
+                            resultDiv.style.display = 'block';
+                            return;
+                        }
+                        
+                        // Parse the authenticated message: SerialNumber|Signature
+                        const parts = extractedText.split('|');
+                        
+                        if (parts.length !== 2) {
+                            // No signature found - invalid format
+                            resultDiv.className = 'result error';
+                            resultDiv.innerHTML = `
+                                <h3>⚠️ Unauthenticated Image</h3>
+                                <p><strong>Status:</strong> ❌ NOT VERIFIED - Missing signature</p>
+                                <p>This image was not generated by the manufacturer's system!</p>
+                                <p>Cannot extract product information from unauthenticated images.</p>
+                            `;
+                            resultDiv.style.display = 'block';
+                            return;
+                        }
+                        
+                        const serialNumber = parts[0];
+                        const signature = parts[1];
+                        
+                        console.log('Extracted Serial:', serialNumber);
+                        console.log('Extracted Signature:', signature);
+                        
+                        // Verify the signature
+                        const isValid = await verifyHMAC(serialNumber, signature, SECRET_KEY);
+                        
+                        if (isValid) {
+                            // Valid signature - authentic manufacturer image
+                            resultDiv.className = 'result';
+                            resultDiv.innerHTML = `
+                                <h3>✅ Authentic Product Image!</h3>
+                                <p><strong>Serial Number:</strong> ${serialNumber}</p>
+                                <p><strong>Signature:</strong> ✅ Valid (${signature.substring(0, 20)}...)</p>
+                                <p><strong>Authentication:</strong> 🔐 Verified by manufacturer's key</p>
+                                <hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">
+                                <p><strong>Next Step:</strong> Serial number "${serialNumber}" will auto-fill the form and be verified on blockchain!</p>
+                            `;
+                        } else {
+                            // Invalid signature - tampered or fake
+                            resultDiv.className = 'result error';
+                            resultDiv.innerHTML = `
+                                <h3>❌ Invalid Signature!</h3>
+                                <p><strong>Serial Number:</strong> ${serialNumber}</p>
+                                <p><strong>Signature:</strong> ❌ Invalid</p>
+                                <p><strong>Warning:</strong> This image may be fake or tampered with!</p>
+                                <p>The signature doesn't match the manufacturer's key.</p>
+                            `;
+                        }
+                        
+                        resultDiv.style.display = 'block';
+                        
+                    } catch (error) {
+                        const resultDiv = document.getElementById('extractResult');
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = `
+                            <h3>❌ Error</h3>
+                            <p>${error.message}</p>
+                        `;
+                        resultDiv.style.display = 'block';
+                        console.error(error);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
