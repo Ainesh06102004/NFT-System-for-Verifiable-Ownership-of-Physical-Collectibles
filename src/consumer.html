@@ -787,9 +787,12 @@
             if (typeof AppVerify !== 'undefined') {
                 document.getElementById('productSN').value = serialNumber;
                 document.getElementById('consumerCode').value = consumerCode;
-                AppVerify.getData();
+                
+                // Create a fake event object to satisfy AppVerify.getData requirements
+                const fakeEvent = { preventDefault: function() {} };
+                AppVerify.getData(fakeEvent);
+                
                 closeModal('verifyNFTModal');
-                openModal('verifyProductModal');
             } else {
                 ToastHelper.error('Verification system not loaded');
             }
