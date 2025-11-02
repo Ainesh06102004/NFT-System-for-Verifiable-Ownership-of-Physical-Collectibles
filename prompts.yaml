@@ -1,0 +1,65 @@
+# Gemini Image Generation Prompts Configuration
+
+# Main sticker generation prompt
+sticker_prompt: |
+  Create a cute anime-style product authentication sticker with the following specifications:
+
+  **IMPORTANT: DO NOT INCLUDE ANY TEXT, LETTERS, OR WORDS IN THE IMAGE. This is purely a decorative visual sticker.**
+
+  **Product Theme:**
+  - Brand: {brand}
+  - Product: {productName}
+  {productType}
+
+  **Art Style Requirements:**
+  - Style: Cozy anime aesthetic with soft colors and rounded shapes
+  - Vibe: Warm, charming, kawaii (cute) but professional
+  - Similar to: Studio Ghibli merchandise stickers, cute Japanese product labels
+  - Colors: Pastel gradient backgrounds (soft pinks, purples, blues, mint greens)
+  - Lighting: Soft, diffused glow effect with subtle sparkles or stars
+
+  **Sticker Design Elements:**
+  1. **Background:** Full-bleed gradient (pastel colors) that extends to all edges, subtle texture throughout
+  2. **Visual Theme:** Abstract decorative elements that suggest the product category (e.g., tech = circuits/stars, food = cute patterns)
+  3. **Decorative Elements:** Cute minimalist illustrations, icons (hearts, stars, sparkles), patterns, shapes distributed naturally across the image
+  4. **NO TEXT:** Do not include brand names, product names, letters, numbers, or any written text
+  5. **Technical:** Square image with full-bleed design, no margins, suitable as an authentication hologram sticker
+  6. **NO BORDERS OR FRAMES:** The design should extend to the edges without any borders
+
+  **Overall Mood:**
+  Create a cozy, cute anime-style decorative sticker that feels like an authentication hologram on premium products. Think of holographic stickers on authentic Japanese merchandise - warm, charming, slightly whimsical, but completely visual with no text elements.
+# Alternative prompt styles
+prompt_styles:
+  minimal:
+    description: "Minimalist design with simple shapes"
+    style: "minimalist kawaii"
+    
+  detailed:
+    description: "Rich detailed illustrations"
+    style: "detailed anime artwork"
+    
+  retro:
+    description: "Retro anime aesthetic"
+    style: "retro 90s anime style"
+
+# Color palettes by product category
+color_palettes:
+  electronics:
+    primary: "#667eea"
+    secondary: "#764ba2"
+    accent: "#00d4ff"
+    
+  food:
+    primary: "#ff6b9d"
+    secondary: "#ffa06b"
+    accent: "#ffd93d"
+    
+  fashion:
+    primary: "#c471ed"
+    secondary: "#f64f59"
+    accent: "#12c2e9"
+    
+  default:
+    primary: "#667eea"
+    secondary: "#764ba2"
+    accent: "#a8edea"

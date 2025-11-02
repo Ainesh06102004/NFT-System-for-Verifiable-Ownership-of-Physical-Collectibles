@@ -108,9 +108,9 @@
         
         .image-container img,
         .image-container canvas {
-            max-width: 100%;
+            max-width: 400px;
+            width: 100%;
             border-radius: 8px;
-            border: 2px solid #ddd;
             margin: 10px 0;
         }
         
@@ -170,10 +170,10 @@
         <div class="info-box">
             <h4>📋 How this works:</h4>
             <p>
-                1. We'll generate a test image using HTML5 Canvas<br>
-                2. Embed your text (like a product serial number) into the image pixels<br>
-                3. Download the steganographic image<br>
-                4. Upload it back to extract and verify the hidden text
+                1. Generate AI product sticker using Gemini (anime-style, cozy aesthetic)<br>
+                2. Embed serial number + HMAC signature into the image pixels (steganography)<br>
+                3. Download the authenticated product image<br>
+                4. Upload it back to extract and verify authenticity
             </p>
         </div>
 
@@ -198,6 +198,8 @@
             
             <button onclick="generateAndEmbed()">Generate Steganographic Image</button>
             
+            <div id="embedStatus" style="display: none;"></div>
+            
             <div id="embedResult" class="image-container" style="display: none;">
                 <canvas id="outputCanvas"></canvas>
                 <br>
@@ -218,48 +220,86 @@
         </div>
     </div>
 
+    <!-- Include steganography helper -->
+    <script src="js/steganography-helper.js"></script>
+    
     <script>
         /**
-         * Steganography with HMAC Authentication
-         * Embeds encrypted & signed data in image pixels
+         * Steganography with Gemini AI Image Generation
+         * Generates AI images, embeds encrypted & signed data
          */
 
-        // SECRET KEY - In production, this should be securely stored on server/manufacturer side
-        const SECRET_KEY = 'MANUFACTURER_SECRET_KEY_2025';
+        // Backend API Configuration (secure - no exposed API keys)
+        const GEMINI_BACKEND_URL = 'http://localhost:3002/api/generate-image';
+        
+        // Use steganography helper module functions
+        const SECRET_KEY = SteganographyHelper.CONFIG.SECRET_KEY;
+        const generateHMAC = SteganographyHelper.generateHMAC;
+        const embedText = SteganographyHelper.embedText;
 
-        // Simple HMAC-SHA256 implementation
-        async function generateHMAC(message, key) {
-            const encoder = new TextEncoder();
-            const keyData = encoder.encode(key);
-            const messageData = encoder.encode(message);
+        // Generate image using Gemini API via backend
+        async function generateGeminiImage(brand, productName, productType) {
+            console.log('[CLIENT] Sending request to backend API...');
+            console.log(`[CLIENT] Brand: ${brand}, Product: ${productName}`);
             
-            const cryptoKey = await crypto.subtle.importKey(
-                'raw',
-                keyData,
-                { name: 'HMAC', hash: 'SHA-256' },
-                false,
-                ['sign']
-            );
+            const response = await fetch(GEMINI_BACKEND_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    brand: brand,
+                    productName: productName,
+                    productType: productType || ''
+                })
+            });
             
-            const signature = await crypto.subtle.sign('HMAC', cryptoKey, messageData);
-            const hashArray = Array.from(new Uint8Array(signature));
-            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            return hashHex;
+            console.log(`[CLIENT] Response status: ${response.status}`);
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.log('[CLIENT] Error response:', errorData);
+                throw new Error(errorData.error || 'Failed to generate image');
+            }
+            
+            const data = await response.json();
+            console.log('[CLIENT] Image received successfully');
+            
+            if (!data.success || !data.image) {
+                throw new Error('No image data in response');
+            }
+            
+            return data.image; // Base64 image data
         }
 
-        // Verify HMAC signature
-        async function verifyHMAC(message, signature, key) {
-            const expectedSignature = await generateHMAC(message, key);
-            return expectedSignature === signature;
+        // Convert base64 to canvas
+        async function base64ToCanvas(base64Data) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d', { alpha: true });
+                    // Clear canvas to ensure transparency (removes white background)
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    console.log(`[CLIENT] Image converted to canvas: ${canvas.width}x${canvas.height}px`);
+                    resolve(canvas);
+                };
+                img.onerror = reject;
+                img.src = `data:image/png;base64,${base64Data}`;
+            });
         }
 
         // Generate a base image with branding
-        function generateBaseImage(brand, product) {
+        function generateFallbackImage(brand, product, productType) {
+            console.log('[CLIENT] Using fallback canvas image generation');
             const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { alpha: true });
             
-            canvas.width = 400;
-            canvas.height = 400;
+            canvas.width = 1024;
+            canvas.height = 1024;
             
             // Create gradient background
             const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -290,9 +330,12 @@
             ctx.font = '24px Arial';
             ctx.fillText(product, canvas.width / 2, canvas.height / 2 + 10);
             
-            // Authenticity badge
-            ctx.font = 'bold 18px Arial';
-            ctx.fillText('🔒 AUTHENTIC PRODUCT', canvas.width / 2, canvas.height / 2 + 70);
+            // Product type
+            if (productType) {
+                ctx.font = '18px Arial';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fillText(productType, canvas.width / 2, canvas.height / 2 + 50);
+            }
             
             // Decorative border
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
@@ -302,49 +345,8 @@
             return canvas;
         }
 
-        // Embed text into image using LSB steganography
-        function embedText(canvas, text) {
-            const ctx = canvas.getContext('2d');
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const data = imageData.data;
-            
-            // Add delimiter to mark end of message
-            const message = text + '\0';
-            
-            // Convert message to binary
-            let binaryMessage = '';
-            for (let i = 0; i < message.length; i++) {
-                const binary = message.charCodeAt(i).toString(2).padStart(8, '0');
-                binaryMessage += binary;
-            }
-            
-            console.log('Embedding message:', text);
-            console.log('Binary length:', binaryMessage.length, 'bits');
-            console.log('Image capacity:', Math.floor(data.length / 4) * 3, 'bits');
-            
-            // Check capacity
-            const maxCapacity = Math.floor(data.length / 4) * 3;
-            if (binaryMessage.length > maxCapacity) {
-                throw new Error('Message too long for this image!');
-            }
-            
-            // Embed message in LSB of RGB channels (skip alpha)
-            let messageIndex = 0;
-            for (let i = 0; i < data.length && messageIndex < binaryMessage.length; i++) {
-                if (i % 4 !== 3) { // Skip alpha channel
-                    // Set LSB to message bit
-                    data[i] = (data[i] & 0xFE) | parseInt(binaryMessage[messageIndex]);
-                    messageIndex++;
-                }
-            }
-            
-            ctx.putImageData(imageData, 0, 0);
-            console.log('✅ Message embedded successfully!');
-            return canvas;
-        }
-
-        // Extract text from image using LSB steganography
-        function extractText(canvas) {
+        // OLD extractText function (now using helper module - kept for reference)
+        function extractText_OLD(canvas) {
             const ctx = canvas.getContext('2d');
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const data = imageData.data;
@@ -369,66 +371,104 @@
                 message += String.fromCharCode(charCode);
             }
             
-            console.log('Extracted message:', message);
             return message;
         }
 
-        // Generate and embed with authentication
+        // MAIN FUNCTION: Generate Gemini image and embed with authentication
         async function generateAndEmbed() {
+            const statusDiv = document.getElementById('embedStatus');
+            const resultDiv = document.getElementById('embedResult');
+            
             try {
                 const secretText = document.getElementById('secretText').value;
                 const brandName = document.getElementById('brandName').value;
                 const productName = document.getElementById('productName').value;
                 
-                if (!secretText) {
-                    alert('Please enter text to hide!');
+                if (!secretText || !brandName || !productName) {
+                    alert('Please fill in all fields!');
                     return;
                 }
                 
+                // Show loading state
+                statusDiv.innerHTML = '<p style="color: #667eea; font-size: 18px;">⏳ Generating AI image with Gemini... (may take 10-30 seconds)</p>';
+                statusDiv.style.display = 'block';
+                resultDiv.style.display = 'none';
+                console.log('[CLIENT] Starting image generation process...');
+                
+                let baseCanvas;
+                
+                // Try Gemini first, fallback to canvas if it fails
+                try {
+                    statusDiv.innerHTML = '<p style="color: #667eea; font-size: 18px;">📡 Connecting to Gemini API...</p>';
+                    const base64Image = await generateGeminiImage(brandName, productName, '');
+                    statusDiv.innerHTML = '<p style="color: #667eea; font-size: 18px;">🖼️ Processing AI-generated image...</p>';
+                    baseCanvas = await base64ToCanvas(base64Image);
+                    console.log('[CLIENT] Using Gemini-generated image');
+                } catch (geminiError) {
+                    console.log('[CLIENT] Gemini failed, using fallback:', geminiError.message);
+                    statusDiv.innerHTML = '<p style="color: #ffc107;">⚠️ Gemini API unavailable, using fallback canvas image...</p>';
+                    baseCanvas = generateFallbackImage(brandName, productName, '');
+                }
+                
                 // Generate HMAC signature for the serial number
+                statusDiv.innerHTML += '<p style="color: #667eea;">🔐 Generating security signature...</p>';
                 const signature = await generateHMAC(secretText, SECRET_KEY);
-                console.log('Generated signature:', signature);
+                console.log('[CLIENT] Generated signature:', signature.substring(0, 20) + '...');
                 
                 // Create authenticated message: SerialNumber|Signature
+                statusDiv.innerHTML += '<p style="color: #667eea;">📝 Embedding data into image...</p>';
                 const authenticatedMessage = `${secretText}|${signature}`;
-                console.log('Embedding authenticated message');
+                console.log('[CLIENT] Embedding authenticated message');
                 
-                // Generate base image
-                const baseCanvas = generateBaseImage(brandName, productName);
-                
-                // Embed authenticated message
+                // Embed authenticated message into the image
                 const stegoCanvas = embedText(baseCanvas, authenticatedMessage);
+                console.log('[CLIENT] Steganography embedding complete');
                 
-                // Display result
+                // Display the steganographic image
+                statusDiv.innerHTML += '<p style="color: #667eea;">✨ Finalizing image...</p>';
                 const outputCanvas = document.getElementById('outputCanvas');
                 const ctx = outputCanvas.getContext('2d');
                 outputCanvas.width = stegoCanvas.width;
                 outputCanvas.height = stegoCanvas.height;
                 ctx.drawImage(stegoCanvas, 0, 0);
+                console.log('[CLIENT] Image displayed on canvas');
                 
-                document.getElementById('embedResult').style.display = 'block';
+                // Hide status and show result
+                statusDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
                 
-                // Show success message
-                const resultDiv = document.createElement('div');
-                resultDiv.className = 'result';
-                resultDiv.innerHTML = `
-                    <h3>✅ Success!</h3>
-                    <p><strong>Serial Number:</strong> ${secretText}</p>
-                    <p><strong>Signature:</strong> ${signature.substring(0, 20)}...</p>
-                    <p><strong>Security:</strong> Image is cryptographically signed! 🔐</p>
-                    <p>Image size: ${stegoCanvas.width}x${stegoCanvas.height}px</p>
-                    <p>Download this image and upload it below to verify!</p>
+                // Show success message in status area
+                statusDiv.innerHTML = `
+                    <div class="result">
+                        <h3>✅ AI Image Generated & Data Embedded!</h3>
+                        <p><strong>Serial Number:</strong> ${secretText}</p>
+                        <p><strong>Signature:</strong> ${signature.substring(0, 20)}...</p>
+                        <p><strong>Security:</strong> Image is cryptographically signed with HMAC! 🔐</p>
+                        <p><strong>Image Size:</strong> ${stegoCanvas.width}x${stegoCanvas.height}px</p>
+                        <p><strong>Status:</strong> Ready for verification!</p>
+                        <hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">
+                        <p>Download this image and upload it in Step 2 to test verification!</p>
+                    </div>
                 `;
-                
-                const existing = document.getElementById('embedResult').querySelector('.result');
-                if (existing) existing.remove();
-                document.getElementById('embedResult').appendChild(resultDiv);
+                statusDiv.style.display = 'block';
                 
             } catch (error) {
-                alert('Error: ' + error.message);
-                console.error(error);
+                statusDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Error</h3>
+                        <p><strong>Message:</strong> ${error.message}</p>
+                        <p>Check console for details.</p>
+                    </div>
+                `;
+                statusDiv.style.display = 'block';
+                resultDiv.style.display = 'none';
+                console.error('[CLIENT] Error:', error);
             }
         }
+    </script>
+    
+    <script>
+        // Keep existing functions for download and verification at global scope
 
         // Download image
         function downloadImage() {
@@ -445,22 +485,35 @@
             const file = document.getElementById('uploadImage').files[0];
             if (!file) return;
             
+            console.log('[CLIENT] Starting image verification...');
+            console.log(`[CLIENT] File: ${file.name}, Size: ${(file.size / 1024).toFixed(2)} KB`);
+            
+            const resultDiv = document.getElementById('extractResult');
+            resultDiv.innerHTML = '<p style="color: #667eea;">📤 Reading image file...</p>';
+            resultDiv.style.display = 'block';
+            
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = async function() {
                     try {
+                        const resultDiv = document.getElementById('extractResult');
+                        resultDiv.innerHTML = '<p style="color: #667eea;">🔍 Extracting hidden data...</p>';
+                        
                         // Draw image to canvas
                         const canvas = document.createElement('canvas');
                         canvas.width = img.width;
                         canvas.height = img.height;
-                        const ctx = canvas.getContext('2d');
+                        const ctx = canvas.getContext('2d', { alpha: true });
+                        // Clear canvas to ensure transparency (removes white background)
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
                         ctx.drawImage(img, 0, 0);
+                        console.log(`[CLIENT] Image loaded: ${canvas.width}x${canvas.height}px`);
                         
-                        // Extract hidden text
-                        const extractedText = extractText(canvas);
-                        
-                        const resultDiv = document.getElementById('extractResult');
+                        // Extract hidden data using helper module
+                        resultDiv.innerHTML = '<p style="color: #667eea;">🔓 Decoding steganography...</p>';
+                        const extractedText = SteganographyHelper.extractText(canvas);
+                        console.log(`[CLIENT] Extracted text: ${extractedText ? extractedText.substring(0, 50) + '...' : 'none'}`);
                         
                         if (!extractedText) {
                             resultDiv.className = 'result error';
@@ -491,11 +544,13 @@
                         const serialNumber = parts[0];
                         const signature = parts[1];
                         
-                        console.log('Extracted Serial:', serialNumber);
-                        console.log('Extracted Signature:', signature);
+                        console.log('[CLIENT] Extracted Serial:', serialNumber);
+                        console.log('[CLIENT] Extracted Signature:', signature.substring(0, 20) + '...');
                         
-                        // Verify the signature
-                        const isValid = await verifyHMAC(serialNumber, signature, SECRET_KEY);
+                        // Verify the signature using helper module
+                        resultDiv.innerHTML = '<p style="color: #667eea;">🔐 Verifying signature...</p>';
+                        const isValid = await SteganographyHelper.verifyHMAC(serialNumber, signature, SteganographyHelper.CONFIG.SECRET_KEY);
+                        console.log(`[CLIENT] Signature validation: ${isValid ? 'VALID' : 'INVALID'}`);
                         
                         if (isValid) {
                             // Valid signature - authentic manufacturer image

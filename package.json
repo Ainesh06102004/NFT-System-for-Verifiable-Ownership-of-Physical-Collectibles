@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "project on blockchain",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "dev": "lite-server",
+    "api": "node gemini-api-server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
@@ -14,6 +16,10 @@
   "dependencies": {
     "@truffle/hdwallet-provider": "^2.0.15",
     "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "js-yaml": "^4.1.0",
+    "node-fetch": "^3.3.0",
     "steganojs": "^1.0.7"
   }
 }
