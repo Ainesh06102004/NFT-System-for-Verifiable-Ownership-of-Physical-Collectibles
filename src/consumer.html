@@ -62,16 +62,17 @@
                     <p>View all products you've purchased through the blockchain</p>
                 </div>
 
-                <!-- Scan QR Code -->
-                <div class="action-card" onclick="openModal('scanQRModal')">
+                <!-- Verify Product Sticker -->
+                <div class="action-card" onclick="openModal('verifyNFTModal')">
                     <div class="action-card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
                         </svg>
                     </div>
-                    <h3>Scan QR Code</h3>
-                    <p>Use your camera to scan product QR codes for instant verification</p>
+                    <h3>Verify Product Sticker</h3>
+                    <p>Upload your product sticker image to verify authenticity</p>
                 </div>
             </div>
         </div>
@@ -144,65 +145,64 @@
         </div>
     </div>
 
-    <!-- Scan QR Modal -->
-    <div id="scanQRModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'scanQRModal')">
+    <!-- Verify NFT Modal -->
+    <div id="verifyNFTModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'verifyNFTModal')">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title">Scan QR Code</h2>
-                <button class="modal-close" onclick="closeModal('scanQRModal')">&times;</button>
+                <h2 class="modal-title">Verify Product Sticker</h2>
+                <button class="modal-close" onclick="closeModal('verifyNFTModal')">&times;</button>
             </div>
+            
             <div style="text-align: center;">
-                <!-- Tab Buttons -->
-                <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 24px;">
-                    <button type="button" id="cameraTabBtn" class="btn btn-primary" onclick="switchQRTab('camera')" style="flex: 1; max-width: 200px;">
-                        📷 Scan with Camera
-                    </button>
-                    <button type="button" id="uploadTabBtn" class="btn btn-secondary" onclick="switchQRTab('upload')" style="flex: 1; max-width: 200px;">
-                        📁 Upload QR Image
-                    </button>
-                </div>
-
-                <!-- Camera Tab -->
-                <div id="cameraTab" style="display: block;">
-                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Position the QR code in front of your camera</p>
-                    <div style="display: flex; justify-content: center; margin-bottom: 16px;">
-                        <div id="qr-reader" style="width:100%; max-width:400px; border-radius: 8px; overflow: hidden;"></div>
-                    </div>
-                </div>
-
-                <!-- Upload Tab -->
-                <div id="uploadTab" style="display: none;">
-                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Select a QR code image from your device</p>
-                    <div style="margin-bottom: 16px;">
-                        <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="handleQRFileUpload(event)">
-                        <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('qr-file-input').click()">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
-                            Choose Image File
-                        </button>
-                    </div>
-                    <div id="upload-preview" style="display: none; margin-top: 16px;">
-                        <img id="uploaded-qr-image" style="max-width: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" alt="Uploaded QR Code">
-                        <div id="upload-status" style="margin-top: 12px;"></div>
-                    </div>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">Upload your product sticker to verify authenticity</p>
+                
+                <!-- Upload Zone -->
+                <div id="nft-upload-zone" style="
+                    border: 3px dashed #cbd5e0;
+                    border-radius: 12px;
+                    padding: 60px 40px;
+                    background: var(--card-bg);
+                    cursor: pointer;
+                    transition: all 0.3s;
+                    margin-bottom: 24px;
+                " ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="document.getElementById('nft-file-input').click()">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <h3 style="color: #667eea; margin-bottom: 8px;">Drop your sticker here</h3>
+                    <p style="color: var(--text-secondary);">or click to browse</p>
+                    <input type="file" id="nft-file-input" accept="image/png,image/jpeg" style="display: none;" onchange="handleNFTUpload(event)">
                 </div>
                 
-                <!-- Auto-fill verification form -->
-                <div id="scannedForm" style="display:none; margin-top: 24px;">
-                    <h3 style="margin-bottom: 16px;">Scanned Product</h3>
-                    <div class="form-group">
-                        <label for="scannedProductSN" class="form-label">Product Serial Number</label>
-                        <input class="form-control" id="scannedProductSN" type="text" readonly />
+                <!-- Loading State -->
+                <div id="nft-loading" style="display: none; padding: 40px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 16px; color: #667eea; font-weight: 600;" id="nft-loading-text">Extracting hidden data...</p>
+                </div>
+                
+                <!-- Verification Result -->
+                <div id="nft-result" style="display: none;"></div>
+                
+                <!-- Verified Product Form -->
+                <div id="nft-verified-form" style="display: none; margin-top: 24px; text-align: left;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <h3 style="margin: 0; color: #28a745; text-align: center;">Authentic Product Verified!</h3>
                     </div>
                     <div class="form-group">
-                        <label for="scannedConsumerCode" class="form-label">Consumer Code</label>
-                        <input class="form-control" id="scannedConsumerCode" type="text" placeholder="e.g., CON001" />
+                        <label for="nftProductSN" class="form-label">Product Serial Number (Auto-filled)</label>
+                        <input class="form-control" id="nftProductSN" type="text" readonly style="background: #e8f5e9; border-color: #28a745; color: #155724; font-weight: 600;" />
                     </div>
-                    <button type="button" class="btn btn-primary btn-lg btn-block" onclick="verifyScannedProduct()">
-                        Verify This Product
+                    <div class="form-group">
+                        <label for="nftConsumerCode" class="form-label">Consumer Code</label>
+                        <input class="form-control" id="nftConsumerCode" type="text" placeholder="e.g., CON001" />
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg btn-block" onclick="verifyNFTProduct()">
+                        Verify on Blockchain
                     </button>
                 </div>
             </div>
@@ -242,36 +242,37 @@
 			display: none !important;
 		}
 		
-		/* QR Scanner Styling */
-		#qr-reader {
-			border-radius: 12px;
-			overflow: hidden;
-			box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+		/* Spinner Animation */
+		@keyframes spin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
 		}
 		
-		#qr-reader video {
-			border-radius: 8px;
-			width: 100% !important;
-			max-width: 500px;
-			display: block;
-			margin: 0 auto;
+		.spinner {
+			display: inline-block;
+			width: 40px;
+			height: 40px;
+			border: 4px solid #f3f3f3;
+			border-top: 4px solid #667eea;
+			border-radius: 50%;
+			animation: spin 0.8s linear infinite;
 		}
 		
-		#qr-reader__scan_region {
-			background: white !important;
+		/* NFT Upload Zone Hover */
+		#nft-upload-zone:hover {
+			border-color: #667eea;
+			background: #f0f4ff;
 		}
 		
-		#qr-reader__dashboard {
-			display: none !important;
+		#nft-upload-zone.drag-over {
+			border-color: #667eea;
+			background: #e8f0ff;
+			transform: scale(1.02);
 		}
 		
-		/* Override html5-qrcode default styles */
-		#qr-reader img[alt="Info icon"] {
-			display: none !important;
-		}
-		
-		#qr-reader button {
-			display: none !important;
+		/* Auto-filled input styling */
+		#nftProductSN:read-only {
+			cursor: not-allowed;
 		}
 	</style>
 
@@ -280,9 +281,9 @@
     <script src="js/web3.min.js"></script>
     <script src="js/truffle-contract.js"></script>
     <script src="js/toastHelper.js"></script>
+    <script src="js/steganography-helper.js"></script>
     <script src="js/verifyProduct.js"></script>
     <script src="js/consumerPurchaseHistory.js"></script>
-    <script src="https://unpkg.com/html5-qrcode"></script>
     
     <script>
         // BrowserSync Status Monitor
@@ -569,6 +570,230 @@
                 AppHistory.init();
             }
         });
+    </script>
+    
+    <script>
+        // NFT Sticker Verification Functions
+        
+        // Drag and drop handlers
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('nft-upload-zone').classList.add('drag-over');
+        }
+        
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('nft-upload-zone').classList.remove('drag-over');
+        }
+        
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('nft-upload-zone').classList.remove('drag-over');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                processNFTFile(files[0]);
+            }
+        }
+        
+        // File input handler
+        function handleNFTUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processNFTFile(file);
+            }
+        }
+        
+        // Process uploaded NFT sticker
+        async function processNFTFile(file) {
+            console.log('[NFT] Processing file:', file.name);
+            
+            // Validate file type
+            if (!file.type.match('image/png') && !file.type.match('image/jpeg')) {
+                ToastHelper.error('Please upload a PNG or JPEG image');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('nft-upload-zone').style.display = 'none';
+            document.getElementById('nft-loading').style.display = 'block';
+            document.getElementById('nft-result').style.display = 'none';
+            document.getElementById('nft-verified-form').style.display = 'none';
+            
+            try {
+                // Read file
+                document.getElementById('nft-loading-text').textContent = 'Reading image file...';
+                const imageData = await readFileAsDataURL(file);
+                
+                // Load image to canvas
+                document.getElementById('nft-loading-text').textContent = 'Extracting hidden data...';
+                const canvas = await loadImageToCanvas(imageData);
+                
+                // Extract steganography data
+                document.getElementById('nft-loading-text').textContent = 'Decoding steganography...';
+                const extractedText = SteganographyHelper.extractText(canvas);
+                console.log('[NFT] Extracted text:', extractedText ? extractedText.substring(0, 50) + '...' : 'none');
+                
+                if (!extractedText) {
+                    showNFTError('No Hidden Data Found', 'This image doesn\'t contain product authentication data.');
+                    return;
+                }
+                
+                // Parse SerialNumber|Signature
+                const parts = extractedText.split('|');
+                if (parts.length !== 2) {
+                    showNFTError('Invalid Data Format', 'This image was not generated by the manufacturer\'s system.');
+                    return;
+                }
+                
+                const serialNumber = parts[0];
+                const signature = parts[1];
+                
+                console.log('[NFT] Serial:', serialNumber);
+                console.log('[NFT] Signature:', signature.substring(0, 20) + '...');
+                
+                // Verify HMAC signature
+                document.getElementById('nft-loading-text').textContent = 'Verifying signature...';
+                const isValid = await SteganographyHelper.verifyHMAC(
+                    serialNumber,
+                    signature,
+                    SteganographyHelper.CONFIG.SECRET_KEY
+                );
+                
+                console.log('[NFT] Signature valid:', isValid);
+                
+                if (isValid) {
+                    // Valid - show success and auto-fill form
+                    showNFTSuccess(serialNumber, signature);
+                } else {
+                    // Invalid - show warning
+                    showNFTError('Invalid Signature', 'This image may be fake or tampered with! The signature doesn\'t match the manufacturer\'s key.');
+                }
+                
+            } catch (error) {
+                console.error('[NFT] Error:', error);
+                showNFTError('Processing Error', error.message);
+            }
+        }
+        
+        // Helper: Read file as data URL
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Helper: Load image to canvas
+        function loadImageToCanvas(dataURL) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d', { alpha: true });
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas);
+                };
+                img.onerror = reject;
+                img.src = dataURL;
+            });
+        }
+        
+        // Show success result
+        function showNFTSuccess(serialNumber, signature) {
+            document.getElementById('nft-loading').style.display = 'none';
+            
+            const resultDiv = document.getElementById('nft-result');
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = `
+                <div style="padding: 24px; background: #d4edda; border: 2px solid #28a745; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <h3 style="color: #28a745; margin: 0;">Authentic Product Sticker!</h3>
+                    </div>
+                    <p style="color: #155724; margin-bottom: 8px;"><strong>Serial Number:</strong> ${serialNumber}</p>
+                    <p style="color: #155724; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                        <strong>Signature:</strong> 
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Valid (${signature.substring(0, 20)}...)
+                    </p>
+                    <p style="color: #155724; margin: 0; display: flex; align-items: center; gap: 6px;">
+                        <strong>Authentication:</strong>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Verified by manufacturer's key
+                    </p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+            
+            // Auto-fill form
+            document.getElementById('nftProductSN').value = serialNumber;
+            document.getElementById('nft-verified-form').style.display = 'block';
+            
+            ToastHelper.success('Product sticker verified! Serial number auto-filled.');
+        }
+        
+        // Show error result
+        function showNFTError(title, message) {
+            document.getElementById('nft-loading').style.display = 'none';
+            document.getElementById('nft-upload-zone').style.display = 'block';
+            
+            const resultDiv = document.getElementById('nft-result');
+            resultDiv.className = 'result error';
+            resultDiv.innerHTML = `
+                <div style="padding: 24px; background: #f8d7da; border: 2px solid #dc3545; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                        <h3 style="color: #dc3545; margin: 0;">${title}</h3>
+                    </div>
+                    <p style="color: #721c24; margin: 0;">${message}</p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+            
+            ToastHelper.error(title);
+        }
+        
+        // Verify NFT product on blockchain
+        function verifyNFTProduct() {
+            const serialNumber = document.getElementById('nftProductSN').value;
+            const consumerCode = document.getElementById('nftConsumerCode').value;
+            
+            if (!consumerCode) {
+                ToastHelper.error('Please enter your consumer code');
+                return;
+            }
+            
+            // Use existing verification logic
+            if (typeof AppVerify !== 'undefined') {
+                document.getElementById('productSN').value = serialNumber;
+                document.getElementById('consumerCode').value = consumerCode;
+                AppVerify.getData();
+                closeModal('verifyNFTModal');
+                openModal('verifyProductModal');
+            } else {
+                ToastHelper.error('Verification system not loaded');
+            }
+        }
     </script>
 </body>
 </html>
