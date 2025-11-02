@@ -73,21 +73,80 @@
                 </form>
             </div>
         </div>
-    </section>    <!-- QR Code Section -->
+    </section>    <!-- Product Sticker Section (Steganography) -->
     <section class="section">
         <div class="container-narrow">
-            <div class="qr-section" id="qr-section" style="display:none;">
-                <h3>✓ Product Added Successfully!</h3>
-                <p class="text-muted">Scan this QR code to verify the product</p>
-                <div class="qr-code-container">
-                    <img id="imgQR" src="" alt="Product QR Code" />
+            <div class="stego-section" id="stego-section" style="display:none;">
+                <div style="text-align: center;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" style="color: #28a745;">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <h3 style="margin: 0; color: #28a745;">Product Added Successfully!</h3>
+                    </div>
+                    <p class="text-muted" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        Your authenticated product sticker is ready
+                    </p>
+                    <p style="color: #667eea; font-size: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        This image contains encrypted product data for authentication
+                    </p>
                 </div>
-                <button type="button" class="btn btn-success btn-lg" id="download" onclick="saveImage()">
-                    Download QR Code
-                </button>
+                
+                <!-- Loading State -->
+                <div id="image-loading" style="display:none; text-align: center; padding: 40px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 16px; color: #667eea; font-weight: 600;" id="loading-text">Generating AI image...</p>
+                </div>
+                
+                <!-- Image Display -->
+                <div class="image-container" id="image-display" style="display:none; text-align: center;">
+                    <canvas id="productCanvas" style="max-width: 400px; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"></canvas>
+                    <div style="margin-top: 20px;">
+                        <button type="button" class="btn btn-success btn-lg" id="download" onclick="downloadStegoImage()">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download Product Sticker
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
+    
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        .image-container canvas {
+            display: block;
+            margin: 0 auto;
+            background: transparent !important;
+        }
+    </style>
 
 
 	<!-- BrowserSync Status Indicator -->
@@ -131,6 +190,7 @@
 	<script src="js/web3.min.js"></script>
 	<script src="js/truffle-contract.js"></script>
 	<script src="js/toastHelper.js"></script>
+	<script src="js/steganography-helper.js"></script>
 	<script src="js/productApp.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
 	<script>
@@ -161,10 +221,15 @@
 		}
 	})();
 
-	function saveImage(){
-		var imgSrc = document.getElementById('imgQR').src;
-		var qrValue = imgSrc.split('data=')[1];
-		saveAs(imgSrc, qrValue || 'qr-code');
+	function downloadStegoImage() {
+		const canvas = document.getElementById('productCanvas');
+		if (canvas) {
+			const productSN = document.getElementById('productSN').value || 'product';
+			SteganographyHelper.downloadCanvas(canvas, `sticker-${productSN}.png`);
+			ToastHelper.success('Product sticker downloaded successfully!');
+		} else {
+			ToastHelper.error('No image available to download');
+		}
 	}
 
 	// Prevent form submission

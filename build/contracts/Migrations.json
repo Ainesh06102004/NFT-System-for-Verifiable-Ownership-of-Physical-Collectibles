@@ -1914,12 +1914,12 @@
     "5777": {
       "events": {},
       "links": {},
-      "address": "0x2b97e99cb316aC3F4E9ebe8F0a1BDB704028920b",
-      "transactionHash": "0xf452c6dbf6c6a72bb961e83fb2e312f829ca8dd64346a9c9bd45618bb9833cb0"
+      "address": "0x8C3edaa27eE440d759815358B11D458184308fdc",
+      "transactionHash": "0x63dfc2350856542bee8159e086b6d84934e5de008957145190841f3ce649d62f"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-11-02T15:45:32.952Z",
+  "updatedAt": "2025-11-02T19:53:49.360Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

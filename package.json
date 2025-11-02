@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "description": "project on blockchain",
   "main": "index.js",
-  "type": "module",
   "scripts": {
     "dev": "lite-server",
-    "api": "node gemini-api-server.js",
+    "api": "node gemini-api-server.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {

@@ -65,7 +65,11 @@ app.post('/api/generate-image', async (req, res) => {
             body: JSON.stringify({
                 contents: [{
                     parts: [{ text: prompt }]
-                }]
+                }],
+                generationConfig: {
+                    responseModalities: ['image'],
+                    imageSize: '1024x1024'
+                }
             }),
         });
 

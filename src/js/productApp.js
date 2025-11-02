@@ -126,22 +126,12 @@ App = {
                 // Show success toast
                 ToastHelper.success(`Product "${productName}" added successfully! TX: ${result.tx.substring(0, 10)}...`);
 
-                // Generate and show QR code (check which page we're on)
-                var qrValue = productSN;
-                var src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrValue}`;
-                
-                // For addProduct.html page
-                if (document.getElementById('qr-section')) {
-                    document.getElementById('qr-section').style.display = 'block';
-                    document.getElementById('imgQR').src = src;
-                    document.getElementById('qr-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-                
-                // For manufacturer.html modal
-                if (document.getElementById('qrCodeSection')) {
-                    document.getElementById('qrCodeImg').src = src;
-                    document.getElementById('qrCodeSection').style.display = 'block';
-                }
+                // Generate steganographic image with product data
+                generateStegoImageForProduct({
+                    brand: productBrand,
+                    productName: productName,
+                    serialNumber: productSN
+                });
 
                 // Clear form fields
                 document.getElementById('manufacturerID').value='';
@@ -170,4 +160,182 @@ $(function() {
         App.init();
     }
 });
+
+
+// ============================================
+// STEGANOGRAPHIC IMAGE GENERATION
+// ============================================
+
+const GEMINI_BACKEND_URL = 'http://localhost:3002/api/generate-image';
+
+/**
+ * Generate AI image with steganography for product authentication
+ */
+async function generateStegoImageForProduct(productData) {
+    console.log('[STEGO] Starting image generation for:', productData.serialNumber);
+    
+    // Check which page we're on
+    const isModalPage = document.getElementById('stegoImageSection') !== null;
+    const isStandalonePage = document.getElementById('stego-section') !== null;
+    
+    if (!isModalPage && !isStandalonePage) {
+        console.log('[STEGO] No display element found, skipping image generation');
+        return;
+    }
+    
+    try {
+        // Show loading state
+        if (isStandalonePage) {
+            document.getElementById('stego-section').style.display = 'block';
+            document.getElementById('image-loading').style.display = 'block';
+            document.getElementById('image-display').style.display = 'none';
+            document.getElementById('stego-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (isModalPage) {
+            document.getElementById('stegoImageSection').style.display = 'block';
+            document.getElementById('modal-image-loading').style.display = 'block';
+            document.getElementById('modal-image-display').style.display = 'none';
+        }
+        
+        let baseCanvas;
+        
+        // Try to generate with Gemini AI
+        try {
+            updateLoadingText('🎨 Generating AI image with Gemini...');
+            updateLoadingText('Generating AI image with Gemini...');
+            console.log('[STEGO] Calling Gemini API...');
+            
+            const response = await fetch(GEMINI_BACKEND_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    brand: productData.brand,
+                    productName: productData.productName,
+                    productType: ''
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Gemini API failed: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            if (!data.success || !data.image) {
+                throw new Error('No image data received from Gemini');
+            }
+            
+            console.log('[STEGO] Gemini image received, converting to canvas...');
+            updateLoadingText('🖼️ Processing AI image...');
+            baseCanvas = await base64ToCanvas(data.image);
+            console.log('[STEGO] Using Gemini-generated image');
+            
+        } catch (geminiError) {
+            console.log('[STEGO] Gemini failed, using fallback:', geminiError.message);
+            updateLoadingText('⚠️ Using fallback image generation...');
+            ToastHelper.warning('Using fallback image (Gemini unavailable)');
+            
+            // Fallback to canvas-generated image
+            baseCanvas = SteganographyHelper.generateBaseImage(
+                productData.brand,
+                productData.productName,
+                ''
+            );
+        }
+        
+        // Generate HMAC signature
+        updateLoadingText('🔐 Generating security signature...');
+        console.log('[STEGO] Generating HMAC signature...');
+        const signature = await SteganographyHelper.generateHMAC(
+            productData.serialNumber, 
+            SteganographyHelper.CONFIG.SECRET_KEY
+        );
+        
+        // Create authenticated message
+        const authenticatedMessage = `${productData.serialNumber}|${signature}`;
+        console.log('[STEGO] Authenticated message created:', authenticatedMessage.substring(0, 50) + '...');
+        
+        // Embed into image
+        updateLoadingText('📝 Embedding data into image...');
+        console.log('[STEGO] Embedding steganographic data...');
+        const stegoCanvas = SteganographyHelper.embedText(baseCanvas, authenticatedMessage);
+        
+        // Display the image
+        updateLoadingText('✨ Finalizing...');
+        
+        if (isStandalonePage) {
+            const outputCanvas = document.getElementById('productCanvas');
+            // Set canvas size to match the stegoCanvas exactly (no scaling)
+            outputCanvas.width = stegoCanvas.width;
+            outputCanvas.height = stegoCanvas.height;
+            const ctx = outputCanvas.getContext('2d', { alpha: true });
+            // Clear with transparency
+            ctx.clearRect(0, 0, outputCanvas.width, outputCanvas.height);
+            // Draw image at exact size (no scaling)
+            ctx.drawImage(stegoCanvas, 0, 0, stegoCanvas.width, stegoCanvas.height);
+            
+            document.getElementById('image-loading').style.display = 'none';
+            document.getElementById('image-display').style.display = 'block';
+        }
+        
+        if (isModalPage) {
+            const modalCanvas = document.getElementById('modalProductCanvas');
+            // Set canvas size to match the stegoCanvas exactly (no scaling)
+            modalCanvas.width = stegoCanvas.width;
+            modalCanvas.height = stegoCanvas.height;
+            const ctx = modalCanvas.getContext('2d', { alpha: true });
+            // Clear with transparency
+            ctx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
+            // Draw image at exact size (no scaling)
+            ctx.drawImage(stegoCanvas, 0, 0, stegoCanvas.width, stegoCanvas.height);
+            
+            document.getElementById('modal-image-loading').style.display = 'none';
+            document.getElementById('modal-image-display').style.display = 'block';
+        }
+        
+        console.log('[STEGO] ✅ Image generation complete!');
+        ToastHelper.success('🎨 Product sticker generated successfully!');
+        
+    } catch (error) {
+        console.error('[STEGO] ❌ Error:', error);
+        ToastHelper.error(`Failed to generate image: ${error.message}`);
+        
+        // Hide loading states
+        if (isStandalonePage) {
+            document.getElementById('image-loading').style.display = 'none';
+        }
+        if (isModalPage) {
+            document.getElementById('modal-image-loading').style.display = 'none';
+        }
+    }
+}
+
+/**
+ * Update loading text
+ */
+function updateLoadingText(text) {
+    const loadingText = document.getElementById('loading-text');
+    const modalLoadingText = document.getElementById('modal-loading-text');
+    if (loadingText) loadingText.textContent = text;
+    if (modalLoadingText) modalLoadingText.textContent = text;
+}
+
+/**
+ * Convert base64 to canvas
+ */
+async function base64ToCanvas(base64Data) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d', { alpha: true });
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas);
+        };
+        img.onerror = reject;
+        img.src = `data:image/png;base64,${base64Data}`;
+    });
+}
 

@@ -42,18 +42,12 @@
                 <!-- Add Product -->
                 <div class="action-card" onclick="openModal('addProductModal')">
                     <div class="action-card-icon">
-    <svg 
-        viewBox="0 0 24 24"  fill="none" 
-        stroke="currentColor" 
-        stroke-width="2" 
-        stroke-linecap="round" 
-        stroke-linejoin="round">
-        
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="16"></line>
-        <line x1="8" y1="12" x2="16" y2="12"></line>
-    </svg>
-</div>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="16"></line>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                        </svg>
+                    </div>
                     <h3>Add Product</h3>
                     <p>Register a new product on the blockchain with unique identifiers</p>
                 </div>
@@ -139,15 +133,51 @@
                 </button>
             </form>
 
-            <!-- QR Code Display (hidden initially) -->
-            <div id="qrCodeSection" style="display:none; margin-top: 24px; text-align: center;">
-                <h3 style="color: var(--success); margin-bottom: 16px;">✓ Product Added Successfully!</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 16px;">Scan this QR code to verify the product</p>
-                <div style="display: inline-block; padding: 16px; background: white; border-radius: 8px; margin-bottom: 16px;">
-                    <img id="qrCodeImg" src="" alt="Product QR Code" />
+            <!-- Product Sticker Display (hidden initially) -->
+            <div id="stegoImageSection" style="display:none; margin-top: 24px; text-align: center;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--success);">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <h3 style="margin: 0; color: var(--success);">Product Added Successfully!</h3>
                 </div>
-                <br>
-                <button type="button" class="btn btn-success" onclick="saveQRCode()">Download QR Code</button>
+                <p style="color: var(--text-secondary); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    Your authenticated product sticker is ready
+                </p>
+                <p style="color: #667eea; font-size: 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    This image contains encrypted product data for authentication
+                </p>
+                
+                <!-- Loading State -->
+                <div id="modal-image-loading" style="display:none; padding: 40px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 16px; color: #667eea; font-weight: 600;" id="modal-loading-text">Generating AI image...</p>
+                </div>
+                
+                <!-- Image Display -->
+                <div id="modal-image-display" style="display:none;">
+                    <div style="display: inline-block; margin-bottom: 16px;">
+                        <canvas id="modalProductCanvas" style="max-width: 400px; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"></canvas>
+                    </div>
+                    <br>
+                    <button type="button" class="btn btn-success" onclick="downloadModalStegoImage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download Product Sticker
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -293,6 +323,7 @@
     <script src="js/web3.min.js"></script>
     <script src="js/truffle-contract.js"></script>
     <script src="js/toastHelper.js"></script>
+    <script src="js/steganography-helper.js"></script>
     <script src="js/productApp.js"></script>
     <script src="js/sellProductManufacturer.js"></script>
     <script src="js/productDataApp.js"></script>
@@ -335,6 +366,27 @@
         });
     </script>
     
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        #modalProductCanvas {
+            background: transparent !important;
+        }
+    </style>
+    
     <script>
         // Modal functions
         function openModal(modalId) {
@@ -353,30 +405,15 @@
             }
         }
 
-        // QR Code functions
-        var qrSrc;
-        var qrValue;
-        
-        // We don't need to override registerProduct anymore
-        // The QR code generation is now handled in productApp.js
-
-        function saveQRCode() {
-            var qrImg = document.getElementById('qrCodeImg');
-            if (qrImg && qrImg.src) {
-                // Convert the QR code image to blob and download
-                fetch(qrImg.src)
-                    .then(res => res.blob())
-                    .then(blob => {
-                        var productSN = qrImg.src.match(/data=([^&]+)/);
-                        var filename = productSN ? productSN[1] + '.png' : 'qr-code.png';
-                        saveAs(blob, filename);
-                    })
-                    .catch(err => {
-                        console.error('Error downloading QR code:', err);
-                        ToastHelper.error('Failed to download QR code');
-                    });
+        // Product Sticker functions
+        function downloadModalStegoImage() {
+            const canvas = document.getElementById('modalProductCanvas');
+            if (canvas) {
+                const productSN = document.getElementById('productSN').value || 'product';
+                SteganographyHelper.downloadCanvas(canvas, `sticker-${productSN}.png`);
+                ToastHelper.success('Product sticker downloaded successfully!');
             } else {
-                ToastHelper.error('No QR code available to download');
+                ToastHelper.error('No image available to download');
             }
         }
 
