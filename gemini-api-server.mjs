@@ -67,8 +67,10 @@ app.post('/api/generate-image', async (req, res) => {
                     parts: [{ text: prompt }]
                 }],
                 generationConfig: {
-                    responseModalities: ['image'],
-                    imageSize: '1024x1024'
+                    responseModalities: ['IMAGE'],
+                    imageConfig: {
+                        aspectRatio: '1:1'
+                    }
                 }
             }),
         });
