@@ -201,8 +201,8 @@ async function generateStegoImageForProduct(productData) {
         
         // Try to generate with Gemini AI
         try {
-            updateLoadingText('🎨 Generating AI image with Gemini...');
-            updateLoadingText('Generating AI image with Gemini...');
+            updateLoadingText('Generating NFT...');
+            updateLoadingText('Generating NFT...');
             console.log('[STEGO] Calling Gemini API...');
             
             const response = await fetch(GEMINI_BACKEND_URL, {

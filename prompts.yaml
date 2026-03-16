@@ -2,64 +2,64 @@
 
 # Main sticker generation prompt
 sticker_prompt: |
-  Create a cute anime-style product authentication sticker with the following specifications:
+  Create a hyper-realistic product authentication hologram sticker with the following specifications:
 
-  **IMPORTANT: DO NOT INCLUDE ANY TEXT, LETTERS, OR WORDS IN THE IMAGE. This is purely a decorative visual sticker.**
+  **IMPORTANT: DO NOT INCLUDE ANY TEXT, LETTERS, OR WORDS IN THE IMAGE. This is purely a visual security element.**
 
   **Product Theme:**
   - Brand: {brand}
   - Product: {productName}
   {productType}
 
-  **Art Style Requirements:**
-  - Style: Cozy anime aesthetic with soft colors and rounded shapes
-  - Vibe: Warm, charming, kawaii (cute) but professional
-  - Similar to: Studio Ghibli merchandise stickers, cute Japanese product labels
-  - Colors: Pastel gradient backgrounds (soft pinks, purples, blues, mint greens)
-  - Lighting: Soft, diffused glow effect with subtle sparkles or stars
+  **Photorealistic Style Requirements:**
+  - Style: Ultra-high detail photorealistic holographic security element
+  - Visual Quality: 8K resolution quality with microscopic detail
+  - Reference: Premium security holograms found on luxury goods and official documents
+  - Colors: Dynamic metallic and iridescent effects with color-shifting properties
+  - Lighting: Complex light interaction with holographic diffraction patterns
 
-  **Sticker Design Elements:**
-  1. **Background:** Full-bleed gradient (pastel colors) that extends to all edges, subtle texture throughout
-  2. **Visual Theme:** Abstract decorative elements that suggest the product category (e.g., tech = circuits/stars, food = cute patterns)
-  3. **Decorative Elements:** Cute minimalist illustrations, icons (hearts, stars, sparkles), patterns, shapes distributed naturally across the image
-  4. **NO TEXT:** Do not include brand names, product names, letters, numbers, or any written text
-  5. **Technical:** Square image with full-bleed design, no margins, suitable as an authentication hologram sticker
-  6. **NO BORDERS OR FRAMES:** The design should extend to the edges without any borders
+  **Security Design Elements:**
+  1. **Background:** Multi-layered holographic pattern with depth and dimensional shifts
+  2. **Visual Theme:** Sophisticated security elements inspired by the product's industry (e.g., tech = nano-circuits, luxury = guilloche patterns)
+  3. **Security Features:** Intricate micro-patterns, kinetic effects, diffractive optical elements, and nano-text simulation
+  4. **NO TEXT:** Absolutely no readable text, brands, or numbers - only abstract security patterns
+  5. **Technical:** Square format security hologram with photorealistic material properties
+  6. **Advanced Features:** Simulated optical variability, depth layers, and 3D effects
 
-  **Overall Mood:**
-  Create a cozy, cute anime-style decorative sticker that feels like an authentication hologram on premium products. Think of holographic stickers on authentic Japanese merchandise - warm, charming, slightly whimsical, but completely visual with no text elements.
+  **Overall Appearance:**
+  Create a state-of-the-art security hologram that demonstrates premium authentication features. Include multiple layers of security elements that appear to shift and change with viewing angle. The hologram should look completely photorealistic, as if photographed in a high-end studio with perfect lighting to capture its complex optical properties.
 # Alternative prompt styles
 prompt_styles:
-  minimal:
-    description: "Minimalist design with simple shapes"
-    style: "minimalist kawaii"
+  premium:
+    description: "Ultra-premium security hologram with advanced optical effects"
+    style: "premium photorealistic hologram with multi-layer diffraction"
     
-  detailed:
-    description: "Rich detailed illustrations"
-    style: "detailed anime artwork"
+  quantum:
+    description: "Quantum dot-enhanced security features"
+    style: "quantum-based security elements with nano-pattern verification"
     
-  retro:
-    description: "Retro anime aesthetic"
-    style: "retro 90s anime style"
+  dynamic:
+    description: "Dynamic color-shifting security features"
+    style: "advanced kinetic holography with multi-angle verification"
 
 # Color palettes by product category
 color_palettes:
   electronics:
-    primary: "#667eea"
-    secondary: "#764ba2"
-    accent: "#00d4ff"
-    
-  food:
-    primary: "#ff6b9d"
-    secondary: "#ffa06b"
-    accent: "#ffd93d"
-    
+    primary: "#C0D8E0"    # Metallic silver-blue
+    secondary: "#A6E3E9"  # Iridescent cyan
+    accent: "#71C9CE"     # Holographic blue
+
+  luxury:
+    primary: "#FFD700"    # Premium gold
+    secondary: "#C0C0C0"  # Metallic silver
+    accent: "#E5E4E2"     # Platinum shimmer
+
   fashion:
-    primary: "#c471ed"
-    secondary: "#f64f59"
-    accent: "#12c2e9"
-    
-  default:
-    primary: "#667eea"
-    secondary: "#764ba2"
-    accent: "#a8edea"
+    primary: "#FF69B4"    # Holographic pink
+    secondary: "#4B0082"  # Deep indigo
+    accent: "#E6E6FA"     # Iridescent lavender
+  
+  automotive:
+    primary: "#2F4F4F"    # Metallic dark slate
+    secondary: "#CD853F"  # Metallic bronze
+    accent: "#BCC6CC"     # Metallic aluminum
